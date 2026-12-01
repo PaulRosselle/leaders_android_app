@@ -1,6 +1,7 @@
 package com.leaders.puzzlelogic.utilities;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import com.leaders.gamelogic.entities.Cell;
 import com.leaders.gamelogic.entities.Character;
@@ -8,173 +9,127 @@ import com.leaders.gamelogic.entities.Game;
 import com.leaders.gamelogic.entities.GameHistory;
 import com.leaders.gamelogic.entities.PlayableCharacter;
 import com.leaders.gamelogic.entities.Position;
+import com.leaders.gamelogic.enums.TeamColor;
 import com.leaders.gamelogic.historyentries.IPhase;
 import com.leaders.gamelogic.historyentries.segments.ActionsPhase;
 import com.leaders.gamelogic.queries.BoardQuery;
 import com.leaders.gamelogic.queries.CharacterAbilityQuery;
 import com.leaders.gamelogic.queries.GameHistoryQuery;
 import com.leaders.gamelogic.queries.PlayabilityQuery;
+import com.leaders.puzzlelogic.entities.CellComparator;
 
+import java.util.HashMap;
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.Map;
+import java.util.UUID;
 
 public final class GameStateHashUtils {
-    private static final String GLOBAL_SEPARATOR = ";";
-    private static final String CHARACTER_HASH_RANGE = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
-    private static final String POSITION_HASH_RANGE = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+    private static final char SECTION_SEPARATOR = ';';
+    private static final char TEAM_SEPARATOR = '=';
+    private static final char BLACK_PREFIX = 'b';
+    private static final char WHITE_PREFIX = 'w';
+
+    private static final String HASH_ALPHABET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
     private static final int[] POSITION_COLUMN_OFFSETS = {0, 4, 9, 15, 22, 28, 33};
 
-    private GameStateHashUtils(){
+    private static final int FLAG_CAN_ACT = 1;
+    private static final int FLAG_PLAYABLE = 1 << 1;
+    private static final int FLAG_MANDATORY = 1 << 2;
+    private static final int FLAG_CAN_USE_ACTIVE_ABILITY = 1 << 3;
+    private static final int FLAG_FROGIFIED = 1 << 4;
+
+    private GameStateHashUtils() {
         throw new AssertionError("Cannot instantiate utility class");
     }
 
     /**
-     * Creates a hash string representing the current game state and character playability.
+     * Creates a hash string representing the current game state for the current turn.
+     *
+     * <p>Format: {@code b=<tokens>;w=<tokens>}. Empty team sections are omitted.
+     * Each token is 3 characters wide: character type, position, flags.</p>
      *
      * @param game the current game
-     * @param gameHistory the game history used to determine the current turn and playable characters
-     * @return a string encoding the board state, the characters that can still act during the current
-     *         turn, and the playable characters
+     * @param gameHistory the game history used to determine the current phase and playable characters
+     * @return the hash of the game state
      * @throws IllegalArgumentException if the current phase is not an {@link ActionsPhase}
      * @throws NullPointerException if {@code game} or {@code gameHistory} is {@code null}
      */
-    public static String createHash(@NonNull Game game, @NonNull GameHistory gameHistory) {
-        List<Cell> characterCells = BoardQuery.findCharacterCells(game.getBoard(), null, null);
-
-        return String.format("%s%s%s%s%s",
-                createBoardHash(characterCells),
-                GLOBAL_SEPARATOR,
-                createTurnHash(game, gameHistory, characterCells),
-                GLOBAL_SEPARATOR,
-                createPlayabilityHash(game, gameHistory)
-        );
-    }
-
-    /**
-     * Creates a hash string representing the positions and character types of the specified cells.
-     *
-     * @param characterCells the cells to include in the board representation
-     * @return a string encoding the state of the specified cells
-     * @throws NullPointerException if {@code characterCells} is {@code null}
-     */
-    private static String createBoardHash(@NonNull List<Cell> characterCells) {
-        StringBuilder builder = new StringBuilder();
-
-        for (Cell characterCell : characterCells) {
-            builder.append(createCellHash(characterCell));
-        }
-
-        return builder.toString();
-    }
-
-    /**
-     * Creates a hash string representing the characters that can still act during the current turn.
-     *
-     * @param game the current game projection
-     * @param gameHistory the game history containing the current phase
-     * @param characterCells the cells containing the characters to evaluate
-     * @return a string encoding the cells of characters that can still act during the current turn
-     * @throws IllegalArgumentException if the current phase is not an {@link ActionsPhase}
-     * @throws NullPointerException if {@code gameHistory} or {@code characterCells} is {@code null}
-     */
     @NonNull
-    private static String createTurnHash(@NonNull Game game,
-                                         @NonNull GameHistory gameHistory,
-                                         @NonNull List<Cell> characterCells) {
+    public static String createHash(@NonNull Game game, @NonNull GameHistory gameHistory) {
         IPhase currentPhase = GameHistoryQuery.findCurrentPhase(gameHistory);
         if (!(currentPhase instanceof ActionsPhase)) {
             throw new IllegalArgumentException("In progress actions phase required");
         }
-        ActionsPhase currentActionsPhase = (ActionsPhase) currentPhase;
+        ActionsPhase actionsPhase = (ActionsPhase) currentPhase;
 
-        // Here we're trying to get a list of the character that can still play during the turn.
-        List<Cell> turnCharacterCells = characterCells.stream()
-                .filter(cell -> CharacterAbilityQuery.canAct(game, currentActionsPhase, cell.getCharacter()))
-                .collect(Collectors.toList());
-
-        StringBuilder builder = new StringBuilder();
-
-        for (Cell turnCharacterCell : turnCharacterCells) {
-            builder.append(createCellHash(turnCharacterCell));
+        Map<UUID, PlayableCharacter> playableById = new HashMap<>();
+        for (PlayableCharacter playable : PlayabilityQuery.getPlayableCharacters(game, gameHistory)) {
+            playableById.put(playable.getCharacter().getId(), playable);
         }
 
-        return builder.toString();
-    }
+        List<Cell> characterCells = BoardQuery.findCharacterCells(game.getBoard(), null, null);
+        characterCells.sort(new CellComparator());
 
-    /**
-     * Creates a hash string representing the playable characters in the current game state.
-     *
-     * @param game the current game
-     * @param gameHistory the game history used to determine character playability
-     * @return a string encoding the state of all playable characters
-     * @throws NullPointerException if {@code game} or {@code gameHistory} is {@code null}
-     */
-    private static String createPlayabilityHash(@NonNull Game game, @NonNull GameHistory gameHistory) {
-        List<PlayableCharacter> playableCharacters = PlayabilityQuery.getPlayableCharacters(game, gameHistory);
+        StringBuilder blackBuilder = new StringBuilder();
+        StringBuilder whiteBuilder = new StringBuilder();
 
-        StringBuilder builder = new StringBuilder();
+        for (Cell cell : characterCells) {
+            Character character = cell.getCharacter();
+            StringBuilder target = character.getTeamColor() == TeamColor.Black ? blackBuilder : whiteBuilder;
 
-        for (PlayableCharacter playableCharacter : playableCharacters) {
-            builder.append(createPlayableCharacterHash(playableCharacter));
+            int flags = computeFlags(game, actionsPhase, character, playableById.get(character.getId()));
+
+            target.append(HASH_ALPHABET.charAt(character.getCharacterType().ordinal()))
+                    .append(createPositionHash(cell.getPosition()))
+                    .append(HASH_ALPHABET.charAt(flags));
         }
 
-        return builder.toString();
+        // Here 6 = length(BLACK_PREFIX) + length(WHITE_PREFIX)
+        StringBuilder result = new StringBuilder(blackBuilder.length() + whiteBuilder.length() + 6);
+        appendSection(result, BLACK_PREFIX, blackBuilder);
+        appendSection(result, WHITE_PREFIX, whiteBuilder);
+        return result.toString();
     }
 
-    /**
-     * Creates a hash string representing the state of the specified cell.
-     *
-     * @param cell the cell whose state is represented
-     * @return a string encoding the cell's position and, if present, its character type
-     * @throws NullPointerException if {@code cell} is {@code null}
-     */
-    private static String createCellHash(@NonNull Cell cell) {
-        StringBuilder builder = new StringBuilder();
+    private static int computeFlags(@NonNull Game game,
+                                    @NonNull ActionsPhase actionsPhase,
+                                    @NonNull Character character,
+                                    @Nullable PlayableCharacter playable) {
+        int flags = 0;
 
-        if (cell.getCharacter() != null) {
-            builder.append(createCharacterHash(cell.getCharacter()));
+        if (CharacterAbilityQuery.canAct(game, actionsPhase, character)) {
+            flags |= FLAG_CAN_ACT;
         }
-        builder.append(createPositionHash(cell.getPosition()));
-
-        return builder.toString();
+        if (game.getTransformedState(character.getId()) != null) {
+            flags |= FLAG_FROGIFIED;
+        }
+        if (playable != null) {
+            flags |= FLAG_PLAYABLE;
+            if (playable.isMandatory()) {
+                flags |= FLAG_MANDATORY;
+            }
+            if (playable.canUseActiveAbility()) {
+                flags |= FLAG_CAN_USE_ACTIVE_ABILITY;
+            }
+        }
+        return flags;
     }
 
-    /**
-     * Creates a hash string representing the type of the specified character.
-     *
-     * @param character the character whose type is represented
-     * @return a string encoding the ordinal of the character type
-     * @throws NullPointerException if {@code character} is {@code null}
-     */
-    private static String createCharacterHash(@NonNull Character character) {
-        return String.valueOf(CHARACTER_HASH_RANGE.charAt(character.getCharacterType().ordinal()));
+    private static void appendSection(@NonNull StringBuilder result,
+                                      char prefix,
+                                      @NonNull StringBuilder tokens) {
+        if (tokens.length() == 0) {
+            return;
+        }
+        if (result.length() > 0) {
+            result.append(SECTION_SEPARATOR);
+        }
+        result.append(prefix).append(TEAM_SEPARATOR).append(tokens);
     }
 
-    /**
-     * Creates a string representation of the specified position.
-     *
-     * @param position the position to represent
-     * @return a string encoding the position's coordinates
-     * @throws NullPointerException if {@code position} is {@code null}
-     */
+    @NonNull
     private static String createPositionHash(@NonNull Position position) {
-        return String.valueOf(POSITION_HASH_RANGE.charAt(POSITION_COLUMN_OFFSETS[position.getX()] + position.getY() + 1));
-    }
-
-    /**
-     * Creates a hash string representing the state of the specified playable character.
-     *
-     * @param playableCharacter the playable character whose state is represented
-     * @return a string encoding the character's identity, position, mandatory status,
-     *         and active ability availability
-     * @throws NullPointerException if {@code playableCharacter} is {@code null}
-     */
-    private static String createPlayableCharacterHash(@NonNull PlayableCharacter playableCharacter) {
-        return String.format("%s%s%s%s",
-                createCharacterHash(playableCharacter.getCharacter()),
-                createPositionHash(playableCharacter.getPosition()),
-                playableCharacter.isMandatory() ? "1" : "0",
-                playableCharacter.canUseActiveAbility() ? "1" : "0"
-        );
+        return String.valueOf(HASH_ALPHABET.charAt(
+                POSITION_COLUMN_OFFSETS[position.getX()] + position.getY()));
     }
 }

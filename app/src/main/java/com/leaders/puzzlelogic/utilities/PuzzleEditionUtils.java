@@ -58,7 +58,7 @@ public final class PuzzleEditionUtils {
     public static String getPuzzleValidityErrors(@NonNull Context context, @NonNull Game game) {
         // A puzzle is invalid if :
         // 1. It is empty
-        // 2. The number of leader per team is different from 1
+        // 2. The enemy leader is missing
         // 3. "One per team character" constraint are not respected
         // 4. A leader is already captured or surrounded
         // 5. Multiple hermit or cubs are present on the player's team
