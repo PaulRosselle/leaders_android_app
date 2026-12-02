@@ -1,60 +1,165 @@
 package com.leaders.puzzlelogic.utilities;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 
-import com.leaders.gamelogic.actions.CharacterAction;
+import com.leaders.app.utilities.LbeUtils;
+import com.leaders.gamelogic.actions.CharacterActionMotion;
+import com.leaders.gamelogic.actions.CharacterActionTarget;
 import com.leaders.gamelogic.entities.Board;
 import com.leaders.gamelogic.entities.Cell;
-import com.leaders.gamelogic.entities.Game;
-import com.leaders.gamelogic.entities.GameHistory;
+import com.leaders.gamelogic.entities.Character;
+import com.leaders.gamelogic.entities.Position;
+import com.leaders.gamelogic.enums.CharacterMotionType;
 import com.leaders.gamelogic.enums.CharacterType;
 import com.leaders.gamelogic.enums.TeamColor;
-import com.leaders.gamelogic.factories.GameActionHandlerFactory;
-import com.leaders.gamelogic.factories.GameFactory;
-import com.leaders.gamelogic.handlers.GameActionHandler;
 import com.leaders.gamelogic.queries.BoardQuery;
 
+import java.util.Collections;
 import java.util.List;
+
 
 public class SniperEvasionUtils {
     private SniperEvasionUtils(){
         throw new AssertionError("Cannot instantiate utility class");
     }
 
+
     /**
-     * Finds an action that moves the specified team's leader out of the opposing sniper's range.
+     * Finds the character motions required to escape the leader in the Puzzle #40 configuration.
+     * <p>
+     * Validates the positions of mandatory characters and determines the available escape
+     * or capture moves based on the current board configuration.
      *
-     * @param history the game history used to determine the current game state
-     * @param teamColor the color of the leader's team
-     * @return an action that moves the leader out of the opposing sniper's range,
-     *         or {@code null} if no such action exists
-     * @throws IllegalStateException if the leader or the opposing sniper is missing
+     * @param board the board representing the current puzzle configuration
+     * @return a list of possible character action motions to enable the leader's escape;
+     *         an empty list if no escape is possible
+     * @throws IllegalStateException if a mandatory character is not found at its expected position
      */
-    @Nullable
-    public static CharacterAction findEscapeAction(@NonNull GameHistory history,
-                                                   @NonNull TeamColor teamColor) {
-        Game game = GameFactory.create(history);
+    @NonNull
+    public static List<CharacterActionMotion> findEscapeMotions(@NonNull Board board) {
+        // Only handles the Puzzle #40 configuration
 
-        Cell sniperCell = getSniperCell(game.getBoard(), teamColor.getOpposite());
-        List<CharacterAction> leaderActions = GameSearchUtils.enumerateActions(
-                game, history, getLeaderCell(game.getBoard(), teamColor).getCharacter()
-        );
+        // First we check the position of mandatory characters
+        checkPosition(board, CharacterType.Sniper, "B2");
+        checkPosition(board, CharacterType.LeaderQueen, "G4");
+        checkPosition(board, CharacterType.Wanderer, "A1");
+        checkPosition(board, CharacterType.Illusionist, "E1");
 
-        for (CharacterAction action : leaderActions) {
-            GameActionHandler handler = GameActionHandlerFactory.create(game, action);
-            handler.doAction();
-
-            try {
-                if (!isInSniperRange(sniperCell, getLeaderCell(game.getBoard(), teamColor))) {
-                    return action;
-                }
-            } finally {
-                handler.undoAction();
-            }
+        // Then we check if the leader can espace by moving to G3 or F5
+        if (!hasCharacterAt(board, CharacterType.Hermit, "G3")) {
+            return Collections.singletonList(createMovementMotion(board, "G4", "G3"));
+        }
+        if (!hasCharacterAt(board, CharacterType.Cub, "F5")) {
+            return Collections.singletonList(createMovementMotion(board, "G4", "F5"));
         }
 
-        return null;
+        // If the vermilion leader blocks the illusionist's swap, the queen cannot escape
+        if (hasCharacterAt(board, CharacterType.LeaderVermilion, "D2")) {
+            return Collections.emptyList();
+        }
+        // If the vermilion is at C2, it can be captured by the wanderer and illusionist
+        if (hasCharacterAt(board, CharacterType.LeaderVermilion, "C2")) {
+            return List.of(
+                    createMovementMotion(board, "A1", "B1"),
+                    createMovementMotion(board, "E1", "D2")
+            );
+        }
+
+        // The illusionist can protect its leader by moving the sniper out of the way
+        return Collections.singletonList(createSwapMotion(board, "E1", "B2"));
+    }
+
+    /**
+     * Creates a movement motion for a character from the specified source position
+     * to the specified destination position.
+     *
+     * @param board the board containing the character
+     * @param src the LBE export string identifying the source position
+     * @param dest the LBE export string identifying the destination position
+     * @return the movement motion for the character
+     */
+    @NonNull
+    private static CharacterActionMotion createMovementMotion(@NonNull Board board,
+                                                        @NonNull String src,
+                                                        @NonNull String dest) {
+        Position srcPos = getPosition(src);
+        Character srcCharacter = BoardQuery.getNonNullCharacterAt(board, srcPos);
+
+        return new CharacterActionMotion(
+                CharacterMotionType.Move,
+                List.of(new CharacterActionTarget(srcCharacter, srcPos, getPosition(dest)))
+        );
+    }
+
+    /**
+     * Creates a swap motion for the characters at the specified source and target positions.
+     *
+     * @param board the board containing the characters
+     * @param source the LBE export string identifying the source position
+     * @param target the LBE export string identifying the target position
+     * @return the swap motion for the two characters
+     */
+    @NonNull
+    private static CharacterActionMotion createSwapMotion(@NonNull Board board,
+                                                          @NonNull String source,
+                                                          @NonNull String target) {
+        Position sourcePos = getPosition(source);
+        Position targetPos = getPosition(target);
+        Character srcCharacter = BoardQuery.getNonNullCharacterAt(board, sourcePos);
+        Character targetCharacter = BoardQuery.getNonNullCharacterAt(board, targetPos);
+
+        return new CharacterActionMotion(
+                CharacterMotionType.Move,
+                List.of(
+                        new CharacterActionTarget(srcCharacter, sourcePos, targetPos),
+                        new CharacterActionTarget(targetCharacter, targetPos, sourcePos)
+                )
+        );
+    }
+
+    /**
+     * Verifies that a character of the specified type is present at the position
+     * identified by the given LBE export string.
+     *
+     * @param board the board to check
+     * @param characterType the expected character type
+     * @param lbeExport the LBE export string identifying the position
+     * @throws IllegalStateException if no character of the specified type is found
+     *                                at the given position
+     */
+    private static void checkPosition(@NonNull Board board,
+                                      @NonNull CharacterType characterType,
+                                      @NonNull String lbeExport) {
+        if (!hasCharacterAt(board, characterType, lbeExport)) {
+            throw new IllegalStateException(characterType + " not found at " + lbeExport);
+        }
+    }
+
+    /**
+     * Checks whether a character of the specified type is present at the position
+     * extracted from the given LBE export string.
+     *
+     * @param board the board to check
+     * @param characterType the expected character type
+     * @param lbeExport the LBE export string identifying the position
+     * @return {@code true} if a character of the specified type is present at the position,
+     *         {@code false} otherwise
+     */
+    private static boolean hasCharacterAt(@NonNull Board board,
+                                          @NonNull CharacterType characterType,
+                                          @NonNull String lbeExport) {
+        Character character = board.getCell(getPosition(lbeExport)).getCharacter();
+        return character != null && character.getCharacterType() == characterType;
+    }
+
+    /**
+     * Retrieves the position from an LBE export string.
+     *
+     * @param lbeExport the LBE export string
+     * @return the position extracted from the LBE export string
+     */
+    private static Position getPosition(@NonNull String lbeExport) {
+        return LbeUtils.getPositionFromExportStr(null, lbeExport);
     }
 
     /**
