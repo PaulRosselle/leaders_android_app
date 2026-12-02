@@ -35,7 +35,7 @@ import com.leaders.app.views.puzzle.NemesisBlockerView;
 import com.leaders.app.views.puzzle.PuzzleDifficultyView;
 import com.leaders.app.views.puzzle.PuzzleRulesView;
 import com.leaders.app.views.settings.AnimationSpeedView;
-import com.leaders.gamelogic.actions.CharacterAction;
+import com.leaders.gamelogic.actions.CharacterActionMotion;
 import com.leaders.gamelogic.entities.GameContext;
 import com.leaders.gamelogic.entities.GameHistory;
 import com.leaders.gamelogic.entities.GamePhase;
@@ -782,9 +782,9 @@ public final class PuzzlePlayerActivity extends PlayableActivity implements Neme
         }
 
         // If an escape is possible for the opponent leader, the player loses the game
-        CharacterAction escapeAction = SniperEvasionUtils.findEscapeAction(history, opponentTeam);
-        if (escapeAction != null) {
-            InteractionFeedback escapeFeedback = InteractionFeedback.createForCharacterAction(escapeAction.getMotions());
+        List<CharacterActionMotion> escapeMotions = SniperEvasionUtils.findEscapeMotions(gameContext.getBoard());
+        if (!escapeMotions.isEmpty()) {
+            InteractionFeedback escapeFeedback = InteractionFeedback.createForCharacterAction(escapeMotions);
             bdvBoard.animateFeedback(escapeFeedback, animationSpeed, getCharacterSkins(), () ->
                     onGameEnded(GameHistoryQuery.getPlayerFromTeam(history, opponentTeam), gameContext)
             );
