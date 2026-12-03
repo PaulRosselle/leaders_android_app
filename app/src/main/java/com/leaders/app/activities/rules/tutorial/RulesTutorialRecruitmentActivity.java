@@ -6,6 +6,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.constraintlayout.widget.ConstraintLayout;
 
 import com.google.android.material.button.MaterialButton;
 import com.leaders.R;
@@ -16,8 +17,10 @@ import com.leaders.app.enums.ActivityTransitionType;
 import com.leaders.app.enums.ActivityType;
 import com.leaders.app.enums.CharacterSkinType;
 import com.leaders.app.enums.TutorialChapter;
+import com.leaders.app.utilities.BoardFitUtils;
 import com.leaders.app.utilities.ButtonUtils;
 import com.leaders.app.utilities.JsonUtils;
+import com.leaders.app.views.board.BoardView;
 import com.leaders.app.views.character.HighlightView;
 import com.leaders.app.views.rules.TutorialNavigationView;
 import com.leaders.gamelogic.entities.Character;
@@ -34,6 +37,7 @@ import java.util.Objects;
 
 public class RulesTutorialRecruitmentActivity extends CardSelectionActivity implements
         TutorialNavigationView.IRulesNavigation {
+    private static final int TEXT_MIN_HEIGHT_DP = 72;
 
     private MaterialButton btnInfo;
     private TutorialNavigationView tnvNavigation;
@@ -226,6 +230,33 @@ public class RulesTutorialRecruitmentActivity extends CardSelectionActivity impl
         }
     }
 
+    private void applyBoardFit() {
+        View main = findViewById(getMainLayoutId());
+        float d = getResources().getDisplayMetrics().density;
+
+        int top = findViewById(R.id.btnBack_actRulesTutorialRecruitment).getBottom();
+        int bottom = findViewById(R.id.btnUndoLastAction_actRulesTutorialRecruitment).getTop();
+        int fullWidth = main.getWidth() - Math.round(16 * d);
+        if (fullWidth <= 0 || bottom <= top) return;
+
+        int textBlock = Math.round((TEXT_MIN_HEIGHT_DP + 16) * d);
+        int selectorBlock = ccsvCardSelector.computeMinHeight(
+                fullWidth, BoardFitUtils.MIN_VISIBLE_PORTRAIT_ROWS) + Math.round(16 * d);
+
+        int width = BoardFitUtils.computeBoardWidth(
+                bottom - top, textBlock + selectorBlock, BoardView.HEIGHT_TO_WIDTH_RATIO, fullWidth);
+
+        ConstraintLayout.LayoutParams params = (ConstraintLayout.LayoutParams) bdvBoard.getLayoutParams();
+        if (width > 0) {
+            params.width = width;
+            params.verticalBias = textBlock / (float) (textBlock + selectorBlock);
+        } else {
+            params.width = ConstraintLayout.LayoutParams.MATCH_CONSTRAINT;
+            params.verticalBias = 0.5f;
+        }
+        bdvBoard.setLayoutParams(params);
+    }
+
     //endregion
 
     //region GAME CONTROLLER LISTENER METHODS
@@ -234,6 +265,7 @@ public class RulesTutorialRecruitmentActivity extends CardSelectionActivity impl
     public void onGameStarted(@NonNull GameContext context) {
         runOnUiThread(() -> {
             bdvBoard.setBoard(context.getBoard());
+            applyBoardFit();
             ccsvCardSelector.applyGameModeParams(context.getGameMode());
 
             clearInteractionUI(context);

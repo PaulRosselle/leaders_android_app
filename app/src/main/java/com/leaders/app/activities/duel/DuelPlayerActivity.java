@@ -52,6 +52,9 @@ import java.time.LocalDate;
 import java.util.List;
 
 public final class DuelPlayerActivity extends FullGameActivity {
+    private static final float MIN_VISIBLE_PORTRAIT_ROWS = 1.5f;
+    private static final float MIN_BOARD_SCALE = 0.7f;
+
     private enum DuelAction {
         Exit,
         SaveAsReplay,
@@ -156,6 +159,19 @@ public final class DuelPlayerActivity extends FullGameActivity {
     @Override
     protected int getNextPhaseHighlightViewId() {
         return R.id.hlvNextPhase_actDuelPlayer;
+    }
+
+    @Override
+    protected int getBoardWidthForCardSelector() {
+        if (clyMain.getHeight() == 0) return -1;
+
+        int roundButton = getResources().getDimensionPixelSize(R.dimen.round_button_size);
+        int defaultMargin = getResources().getDimensionPixelSize(R.dimen.default_layout_margin);
+        boolean rotated = isScreenRotated();
+
+        int top = (rotated ? defaultMargin : statusBarHeight) + roundButton;
+        int bottom = clyMain.getHeight() - (rotated ? statusBarHeight : defaultMargin) - roundButton;
+        return computeBoardWidthForCardSelector(top, bottom);
     }
 
     //endregion

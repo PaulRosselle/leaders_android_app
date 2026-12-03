@@ -22,6 +22,7 @@ import com.leaders.app.entities.CharacterSkins;
 import com.leaders.app.entities.PortraitInfo;
 import com.leaders.app.enums.PortraitDisplayMode;
 import com.leaders.app.utilities.CharacterCardUtils;
+import com.leaders.app.utilities.PortraitPanelUtils;
 import com.leaders.app.views.decoration.OrnateFrameView;
 import com.leaders.app.views.portrait.PortraitGroupView;
 import com.leaders.app.views.portrait.PortraitView;
@@ -461,7 +462,6 @@ public final class CharacterCardSelectionView extends ConstraintLayout {
         shineAnimator.start();
     }
 
-
     public void stopShineAnimation() {
         if (shineAnimator != null) {
             fsvShineEffect.stopShine();
@@ -470,6 +470,26 @@ public final class CharacterCardSelectionView extends ConstraintLayout {
         }
     }
 
+    /**
+     * Computes the minimum height required to display the specified number of portrait rows.
+     *
+     * @param viewWidthPx the available view width in pixels
+     * @param visibleRows the number of portrait rows to display, including fractional rows
+     * @return the minimum required height in pixels
+     */
+    public int computeMinHeight(int viewWidthPx, float visibleRows) {
+        float d = getResources().getDisplayMetrics().density;
+        int frameH = ofvPortraits.getPaddingLeft() + ofvPortraits.getPaddingRight();
+        int frameV = ofvPortraits.getPaddingTop() + ofvPortraits.getPaddingBottom();
+
+        int rowWidth = viewWidthPx - frameH - Math.round(8 * d);
+        int row = PortraitPanelUtils.computeRowHeight(
+                getContext(), rowWidth, portraitsPerGroup, portraitSpacing,
+                2, 2, PortraitDisplayMode.Default
+        );
+
+        return frameV + Math.round(16 * d) + Math.round(row * visibleRows);
+    }
 
     @Override
     protected void onDetachedFromWindow() {

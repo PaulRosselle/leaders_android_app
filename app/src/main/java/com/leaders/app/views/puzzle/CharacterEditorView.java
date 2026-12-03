@@ -16,7 +16,9 @@ import com.leaders.R;
 import com.leaders.app.entities.LeadersApplication;
 import com.leaders.app.entities.PortraitInfo;
 import com.leaders.app.entities.Settings;
+import com.leaders.app.enums.PortraitDisplayMode;
 import com.leaders.app.utilities.CharacterCardUtils;
+import com.leaders.app.utilities.PortraitPanelUtils;
 import com.leaders.app.views.portrait.PortraitGroupView;
 import com.leaders.app.views.character.HighlightView;
 import com.leaders.app.views.character.CharacterView;
@@ -291,6 +293,26 @@ public final class CharacterEditorView extends ConstraintLayout {
         }
 
         return getCharacterFromView(selectedNewCharacter);
+    }
+
+    public int computeMinHeight(int viewWidthPx, float visibleRows) {
+        float d = getResources().getDisplayMetrics().density;
+        View frame = findViewById(R.id.ornateFrameView);
+        int frameH = frame.getPaddingLeft() + frame.getPaddingRight();
+        int frameV = frame.getPaddingTop() + frame.getPaddingBottom();
+
+        int rowWidth = viewWidthPx - frameH - Math.round(8 * d);
+        int row = PortraitPanelUtils.computeRowHeight(
+                getContext(), rowWidth, PORTRAITS_PER_GROUP,
+                2, 4, 0, PortraitDisplayMode.Default
+        );
+
+        int portraitsMin = frameV + Math.round(10 * d) + Math.round(row * visibleRows);
+
+        int roundButton = getResources().getDimensionPixelSize(R.dimen.round_button_size);
+        int editMin = roundButton + Math.round(32 * d);
+
+        return Math.max(portraitsMin, editMin);
     }
 
     public void setOnCardPortraitClick(@Nullable OnClickListener onClickListener) {

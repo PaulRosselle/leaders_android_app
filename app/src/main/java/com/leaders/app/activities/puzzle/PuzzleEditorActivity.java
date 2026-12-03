@@ -9,6 +9,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
+import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -24,12 +25,14 @@ import com.leaders.app.enums.ActivityTransitionType;
 import com.leaders.app.enums.ActivityType;
 import com.leaders.app.enums.AnimationSpeed;
 import com.leaders.app.enums.PuzzleSource;
+import com.leaders.app.utilities.BoardFitUtils;
 import com.leaders.app.utilities.CharacterTypeUtils;
 import com.leaders.app.utilities.ExtraUtils;
 import com.leaders.app.utilities.JsonUtils;
 import com.leaders.app.utilities.PuzzleExportUtils;
 import com.leaders.app.utilities.PuzzleImportUtils;
 import com.leaders.app.views.ActionsMenuView;
+import com.leaders.app.views.board.BoardView;
 import com.leaders.app.views.board.CellView;
 import com.leaders.app.animators.CharacterActionAnimator;
 import com.leaders.app.views.character.CharacterDisplay;
@@ -266,7 +269,10 @@ public final class PuzzleEditorActivity extends BaseActivity {
         }
 
         // The board must be laid out before being loaded
-        bdvBoard.post(() -> loadInitialPuzzle(puzzleGameHistory));
+        bdvBoard.post(() -> {
+            applyBoardFit();
+            loadInitialPuzzle(puzzleGameHistory);
+        });
     }
 
     @Override
@@ -399,6 +405,27 @@ public final class PuzzleEditorActivity extends BaseActivity {
         game = (currentHistory == initialHistory) ? new Game(initialGame) : GameFactory.create(currentHistory);
         bdvBoard.setBoard(game.getBoard());
         applyDefaultEditorState();
+    }
+
+    private void applyBoardFit() {
+        View main = findViewById(R.id.clyMain_actPuzzleEditor);
+        float d = getResources().getDisplayMetrics().density;
+
+        int top = findViewById(R.id.prvRules_actPuzzleEditor).getBottom();
+        int bottom = main.getHeight() - getResources().getDimensionPixelSize(R.dimen.default_bottom_margin);
+        int fullWidth = main.getWidth() - Math.round(16 * d);
+        if (fullWidth <= 0 || bottom <= top) {
+            return;
+        }
+
+        int editorMin = cevCharacterEditor.computeMinHeight(fullWidth, BoardFitUtils.MIN_VISIBLE_PORTRAIT_ROWS);
+        int fixed = Math.round(16 * d) + editorMin;
+
+        int width = BoardFitUtils.computeBoardWidth(bottom - top, fixed, BoardView.HEIGHT_TO_WIDTH_RATIO, fullWidth);
+
+        ConstraintLayout.LayoutParams params = (ConstraintLayout.LayoutParams) bdvBoard.getLayoutParams();
+        params.width = width > 0 ? width : ConstraintLayout.LayoutParams.MATCH_CONSTRAINT;
+        bdvBoard.setLayoutParams(params);
     }
 
     //region INTERACTION METHODS
@@ -880,7 +907,6 @@ public final class PuzzleEditorActivity extends BaseActivity {
     }
 
     private void btnSearchForSolutionsClick(View v) {
-        // TODO - check
         List<Cell> playerCharacterCells = BoardQuery.findCharacterCells(game.getBoard(),
                 PuzzleEditionUtils.getPuzzlePlayerTeamColor(), null);
         if (playerCharacterCells.size() >= PuzzleSolverUtils.MAX_PLAYER_CHARACTER_COUNT) {

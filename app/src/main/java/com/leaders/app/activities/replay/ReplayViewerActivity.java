@@ -6,6 +6,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.constraintlayout.widget.ConstraintLayout;
 
 import com.google.android.material.button.MaterialButton;
 import com.leaders.R;
@@ -20,11 +21,13 @@ import com.leaders.app.enums.AnimationSpeed;
 import com.leaders.app.enums.LeaderType;
 import com.leaders.app.enums.PlayerWarning;
 import com.leaders.app.utilities.AlignmentUtils;
+import com.leaders.app.utilities.BoardFitUtils;
 import com.leaders.app.utilities.ExtraUtils;
 import com.leaders.app.utilities.GameActionUtils;
 import com.leaders.app.utilities.JsonUtils;
 import com.leaders.app.utilities.TeamColorUtils;
 import com.leaders.app.views.ActionsMenuView;
+import com.leaders.app.views.board.BoardView;
 import com.leaders.app.views.board.ReadOnlyBoardView;
 import com.leaders.app.views.character.CharacterDisplay;
 import com.leaders.app.views.duel.PlayerHaloView;
@@ -255,9 +258,27 @@ public final class ReplayViewerActivity extends BaseActivity implements ReplayCo
                 pbvBottomPlayer,
                 Collections.singletonList(phvBottomPlayer),
                 alignBottom ? Collections.singletonList(ravCards) : Collections.emptyList(),
-                animate
+                animate,
+                alignBottom ? getBoardWidthForCards() : -1
         );
+    }
 
+    private int getBoardWidthForCards() {
+        ConstraintLayout clyMain = findViewById(R.id.clyMain_actReplayViewer);
+        float d = getResources().getDisplayMetrics().density;
+
+        int top = findViewById(R.id.btnBack_actReplayViewer).getBottom();
+        int bottom = rcvControls.getTop();
+        int fullWidth = clyMain.getWidth() - Math.round(16 * d);
+        if (fullWidth <= 0 || bottom <= top) {
+            return -1;
+        }
+
+        int cardsMin = ravCards.computeMinHeight(fullWidth, BoardFitUtils.MIN_VISIBLE_PORTRAIT_ROWS);
+        int fixed = Math.round(40 * d) + cardsMin;
+        float stack = BoardView.HEIGHT_TO_WIDTH_RATIO * (1f + 2f * BoardView.PLAYER_HEADER_TO_HEIGHT_RATIO);
+
+        return BoardFitUtils.computeBoardWidth(bottom - top, fixed, stack, fullWidth);
     }
 
     //region UI UPDATE METHODS

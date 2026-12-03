@@ -33,6 +33,8 @@ import java.util.Objects;
 
 public abstract class BoardView extends ConstraintLayout {
     private static final float CHARACTER_SIZE_TO_BOARD_RATIO = 0.1410f;
+    public static final float HEIGHT_TO_WIDTH_RATIO = 1177f / 1024f;
+    public static final float PLAYER_HEADER_TO_HEIGHT_RATIO = 72f / 1177f;
 
     protected ImageView imvBoard;
     private final List<CellView> cellViews;
@@ -129,13 +131,25 @@ public abstract class BoardView extends ConstraintLayout {
         super.onSizeChanged(width, height, oldWidth, oldHeight);
 
         final int characterDisplaySize = getCharacterDisplaySize(width);
-
         characterDisplayPool.setDisplaysSize(characterDisplaySize);
-        for (Map.Entry<Position, CharacterDisplay> entry : characterDisplayMap.entrySet()) {
-            CharacterDisplay display = entry.getValue();
+        for (CharacterDisplay display : characterDisplayMap.values()) {
             display.setSize(characterDisplaySize);
+        }
+    }
+
+    @Override
+    protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
+        super.onLayout(changed, left, top, right, bottom);
+        if (changed) {
+            // Les cases ne sont à leur position finale qu'après le layout des enfants
+            post(this::syncCharacterDisplayPositions);
+        }
+    }
+
+    private void syncCharacterDisplayPositions() {
+        for (Map.Entry<Position, CharacterDisplay> entry : characterDisplayMap.entrySet()) {
             CellView cellView = getCellView(entry.getKey());
-            display.setPosition(cellView.getX(), cellView.getY());
+            entry.getValue().setPosition(cellView.getX(), cellView.getY());
         }
     }
 
