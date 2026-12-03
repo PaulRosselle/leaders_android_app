@@ -211,13 +211,13 @@
     <string name="test_out_characters">test out characters</string>
     <string name="online_guide">official website guide</string>
     <string name="extra_infos">Additional informations</string>
-    <string name="tutorial_capture_before">To win, bring two of your characters adjacent to the opponent\'s leader {IMAGE_1}.\nOn your turn, each of your characters may move by 1 space.</string>
+    <string name="tutorial_capture_before">To win, bring two of your characters adjacent to the opponent\'s leader &#xFFFC;.\nOn your turn, each of your characters may move by 1 space.</string>
     <string name="tutorial_capture_after">Most characters can do more than just move one space.\n\nLearn more in the next chapter.</string>
     <string name="tutorial_capture_info">You can play your characters in any order. You don\'t have to play all of them; you can can play just one and then end your turn.\n\nPress and hold a character to discover its ability.</string>
-    <string name="tutorial_active_abilities_before">Characters with an {IMAGE_1} active ability can use it instead of moving one space.\nThe acrobat {IMAGE_2} can jump above other pieces and the illusionist {IMAGE_3} can swap with other pieces.</string>
+    <string name="tutorial_active_abilities_before">Characters with an &#xFFFC; active ability can use it instead of moving one space.\nThe acrobat &#xFFFC; can jump above other pieces and the illusionist &#xFFFC; can swap with other pieces.</string>
     <string name="tutorial_active_abilities_after">Some abilities can be used without spending an action.\nLearn more in the next chapter.</string>
     <string name="tutorial_active_abilities_info">Bring 2 of your characters onto squares adjacent to the opposing leader to capture them and win. Your leader can take part in capturing the opposing leader.</string>
-    <string name="tutorial_passive_abilities_before">A {IMAGE_1} passive ability is always active, even after its character has moved.\nThe vizier {IMAGE_2} allows you leader {IMAGE_3} to move up to 2 spaces.</string>
+    <string name="tutorial_passive_abilities_before">A &#xFFFC; passive ability is always active, even after its character has moved.\nThe vizier &#xFFFC; allows you leader &#xFFFC; to move up to 2 spaces.</string>
     <string name="tutorial_passive_abilities_after">Once you\'ve played your characters, you can recruit new ones.\n\nLearn more in the next chapter.</string>
     <string name="tutorial_passive_abilities_info">Press and hold a character to view its ability.\n\nYour characters passive abilities remain active during your opponent\'s turn.\n\nYour leader cannot move onto a space where they would be captured.</string>
     <string name="tutorial_recruitment_before">Each turn, after playing your characters, you can recruit a new one. Your opponent started, so it’s your turn to recruit.</string>
@@ -264,7 +264,7 @@
     <string name="game_ended">game ended</string>
     <string name="random">random</string>
     <string name="help">Help</string>
-    <string name="help_message">Press and hold a character to display their ability.\n\nThe \"{IMAGE_1}\" button cancels your last action.\nClicking on a non-interactive element cancels the current action.\nThe \"{IMAGE_2}\" button ends the current game phase.\n\nReminder: To win, capture the opposing leader by placing 2 of your characters on spaces adjacent to theirs, or by completely surrounding them.\nEach of your characters has one action per turn. You do not have to play all of them during your turn.</string>
+    <string name="help_message">Press and hold a character to display their ability.\n\nThe \"&#xFFFC;\" button cancels your last action.\nClicking on a non-interactive element cancels the current action.\nThe \"&#xFFFC;\" button ends the current game phase.\n\nReminder: To win, capture the opposing leader by placing 2 of your characters on spaces adjacent to theirs, or by completely surrounding them.\nEach of your characters has one action per turn. You do not have to play all of them during your turn.</string>
     <string name="enemy_nemesis_must_play">Enemy Nemesis must play</string>
     <string name="choose_the_move">Choose the move</string>
     <string name="searching_for_a_move_able_to_block_you">Searching for the best enemy move…</string>
