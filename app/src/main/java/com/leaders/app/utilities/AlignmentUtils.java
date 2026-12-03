@@ -15,14 +15,26 @@ import com.leaders.app.views.duel.PlayerBottomView;
 
 import java.util.List;
 
-public class AlignmentUtils {
+public final class AlignmentUtils {
     private static final int BOARD_SIDE_MARGIN_DP = 8;
 
     private AlignmentUtils(){
         throw new AssertionError("Cannot instantiate utility class");
     }
 
-
+    /**
+     * Aligns the board and player views according to the specified vertical alignment,
+     * optionally animating the layout transition.
+     *
+     * @param alignBottom {@code true} to align the board and player views at the bottom;
+     *                    {@code false} to center the board and align the player view at the bottom
+     * @param bdvBoard the board view to align
+     * @param pbvPlayer the player view to align relative to the board
+     * @param boundedViews the additional views whose bounds should be included in the transition
+     * @param fadingViews the views to include in the fade transition
+     * @param animateTransition {@code true} to animate the layout changes; {@code false} otherwise
+     * @throws NullPointerException if any parameter annotated with {@code @NonNull} is {@code null}
+     */
     public static void alignBoardView(boolean alignBottom, @NonNull BoardView bdvBoard,
                                       @NonNull PlayerBottomView pbvPlayer,
                                       @NonNull List<View> boundedViews, @NonNull List<View> fadingViews,
@@ -30,6 +42,23 @@ public class AlignmentUtils {
         alignBoardView(alignBottom, bdvBoard, pbvPlayer, boundedViews, fadingViews, animateTransition, -1);
     }
 
+    /**
+     * Aligns the board and player views according to the specified vertical alignment,
+     * optionally animating the layout transition and updating the positions of related views.
+     *
+     * @param alignBottom {@code true} to align the board and player views at the bottom;
+     *                    {@code false} to center the board and align the player view at the bottom
+     * @param bdvBoard the board view to align
+     * @param pbvPlayer the player view to align relative to the board
+     * @param boundedViews the additional views whose bounds should be included in the transition
+     * @param fadingViews the views to include in the fade transition
+     * @param animateTransition {@code true} to animate the layout changes; {@code false} otherwise
+     * @param boardWidthPx the desired board width in pixels when bottom-aligned;
+     *                     a non-positive value indicates that the board should use the available width
+     * @throws NullPointerException if any parameter annotated with {@code @NonNull} is {@code null}
+     * @throws ClassCastException if the board's parent or either view's layout parameters
+     *                            are not of the expected {@link ConstraintLayout} types
+     */
     public static void alignBoardView(boolean alignBottom,
                                       @NonNull BoardView bdvBoard,
                                       @NonNull PlayerBottomView pbvPlayer,

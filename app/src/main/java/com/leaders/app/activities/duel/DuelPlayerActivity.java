@@ -31,7 +31,6 @@ import com.leaders.app.utilities.HelpUtils;
 import com.leaders.app.utilities.JsonUtils;
 import com.leaders.app.utilities.TeamColorUtils;
 import com.leaders.app.views.ActionsMenuView;
-import com.leaders.app.views.board.BoardView;
 import com.leaders.app.views.duel.PlayerTopView;
 import com.leaders.app.views.replay.ReplaySaveView;
 import com.leaders.app.views.settings.AnimationSpeedView;
@@ -164,37 +163,15 @@ public final class DuelPlayerActivity extends FullGameActivity {
 
     @Override
     protected int getBoardWidthForCardSelector() {
-        if (clyMain.getWidth() == 0 || clyMain.getHeight() == 0) {
-            return -1; // pas encore de layout
-        }
+        if (clyMain.getHeight() == 0) return -1;
 
-        float density = getResources().getDisplayMetrics().density;
-        int sideMargin = Math.round(8 * density);
         int roundButton = getResources().getDimensionPixelSize(R.dimen.round_button_size);
         int defaultMargin = getResources().getDimensionPixelSize(R.dimen.default_layout_margin);
-
-        // Mêmes valeurs que applyGuidelines, sans dépendre d'un layout en attente
         boolean rotated = isScreenRotated();
-        int top = (rotated ? defaultMargin : statusBarHeight) + roundButton;           // bas de btnActions
-        int bottom = clyMain.getHeight() - (rotated ? statusBarHeight : defaultMargin)
-                - roundButton;                                                          // haut de btnUndo
-        int availableHeight = bottom - top;
 
-        int fullWidth = clyMain.getWidth() - 2 * sideMargin;
-        int selectorMinHeight = ccsvCardSelector.computeMinHeight(fullWidth, MIN_VISIBLE_PORTRAIT_ROWS);
-
-        // Pile verticale : en-tête + board + en-tête + marges (board 8 + bandeau 8)
-        //                  + marges du sélecteur (8 + 8) + hauteur minimale du sélecteur
-        float stackFactor = BoardView.HEIGHT_TO_WIDTH_RATIO
-                * (1f + 2f * BoardView.PLAYER_HEADER_TO_HEIGHT_RATIO);
-        int fixedHeight = Math.round(32 * density) + selectorMinHeight;
-
-        int maxWidth = (int) ((availableHeight - fixedHeight) / stackFactor);
-        if (maxWidth >= fullWidth) {
-            return -1; // l'espace suffit (cas du mobile)
-        }
-
-        return Math.max(maxWidth, Math.round(fullWidth * MIN_BOARD_SCALE));
+        int top = (rotated ? defaultMargin : statusBarHeight) + roundButton;
+        int bottom = clyMain.getHeight() - (rotated ? statusBarHeight : defaultMargin) - roundButton;
+        return computeBoardWidthForCardSelector(top, bottom);
     }
 
     //endregion

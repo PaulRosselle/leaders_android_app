@@ -22,6 +22,7 @@ import com.leaders.app.entities.CharacterSkins;
 import com.leaders.app.entities.PortraitInfo;
 import com.leaders.app.enums.PortraitDisplayMode;
 import com.leaders.app.utilities.CharacterCardUtils;
+import com.leaders.app.utilities.PortraitPanelUtils;
 import com.leaders.app.views.decoration.OrnateFrameView;
 import com.leaders.app.views.portrait.PortraitGroupView;
 import com.leaders.app.views.portrait.PortraitView;
@@ -470,31 +471,24 @@ public final class CharacterCardSelectionView extends ConstraintLayout {
     }
 
     /**
-     * Height needed to display {@code visibleRows} rows of portraits (e.g. 1.5) for a view
-     * of the given width, without relying on the current layout state.
+     * Computes the minimum height required to display the specified number of portrait rows.
+     *
+     * @param viewWidthPx the available view width in pixels
+     * @param visibleRows the number of portrait rows to display, including fractional rows
+     * @return the minimum required height in pixels
      */
     public int computeMinHeight(int viewWidthPx, float visibleRows) {
-        float density = getResources().getDisplayMetrics().density;
-        int spacingPx = (int) (portraitSpacing * density);
-        int scrollMarginPx = (int) (4 * density);   // marges de scvPortraits
-        int llyPaddingPx = (int) (4 * density);     // padding haut/bas de llyPortraits
-        int groupMarginPx = (int) (2 * density);    // marges haut/bas de chaque groupe (getPortraitsGroupLP)
-
+        float d = getResources().getDisplayMetrics().density;
         int frameH = ofvPortraits.getPaddingLeft() + ofvPortraits.getPaddingRight();
         int frameV = ofvPortraits.getPaddingTop() + ofvPortraits.getPaddingBottom();
 
-        int portraitWidth = (viewWidthPx - frameH - 2 * scrollMarginPx
-                - 2 * portraitsPerGroup * spacingPx) / portraitsPerGroup;
-
-        // PortraitView est en adjustViewBounds : on mesure une sonde pour obtenir le ratio
-        PortraitView probe = new PortraitView(getContext(), null);
-        probe.measure(
-                MeasureSpec.makeMeasureSpec(portraitWidth, MeasureSpec.EXACTLY),
-                MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+        int rowWidth = viewWidthPx - frameH - Math.round(8 * d);
+        int row = PortraitPanelUtils.computeRowHeight(
+                getContext(), rowWidth, portraitsPerGroup, portraitSpacing,
+                2, 2, PortraitDisplayMode.Default
         );
-        int rowHeight = probe.getMeasuredHeight() + 2 * groupMarginPx;
 
-        return Math.round(frameV + 2 * scrollMarginPx + 2 * llyPaddingPx + rowHeight * visibleRows);
+        return frameV + Math.round(16 * d) + Math.round(row * visibleRows);
     }
 
     @Override

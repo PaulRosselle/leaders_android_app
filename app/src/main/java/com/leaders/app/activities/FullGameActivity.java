@@ -8,7 +8,9 @@ import androidx.annotation.NonNull;
 import com.google.android.material.button.MaterialButton;
 import com.leaders.app.enums.LeaderType;
 import com.leaders.app.utilities.AlignmentUtils;
+import com.leaders.app.utilities.BoardFitUtils;
 import com.leaders.app.utilities.ButtonUtils;
+import com.leaders.app.views.board.BoardView;
 import com.leaders.app.views.character.HighlightView;
 import com.leaders.app.views.duel.PlayerBottomView;
 import com.leaders.app.views.duel.PlayerHaloView;
@@ -194,6 +196,23 @@ public abstract class FullGameActivity extends CardSelectionActivity {
         }
 
         return false;
+    }
+
+    protected final int computeBoardWidthForCardSelector(int topPx, int bottomPx) {
+        View main = findViewById(getMainLayoutId());
+        if (main.getWidth() == 0 || bottomPx <= topPx) {
+            return -1; // Before initial layout
+        }
+
+        float d = getResources().getDisplayMetrics().density;
+        int fullWidth = main.getWidth() - Math.round(16 * d);
+        int selectorMin = ccsvCardSelector.computeMinHeight(
+                fullWidth, BoardFitUtils.MIN_VISIBLE_PORTRAIT_ROWS);
+
+        int fixed = Math.round(32 * d) + selectorMin; // 32 = fixed margins
+        float stack = BoardView.HEIGHT_TO_WIDTH_RATIO * (1f + 2f * BoardView.PLAYER_HEADER_TO_HEIGHT_RATIO);
+
+        return BoardFitUtils.computeBoardWidth(bottomPx - topPx, fixed, stack, fullWidth);
     }
 
     //endregion
