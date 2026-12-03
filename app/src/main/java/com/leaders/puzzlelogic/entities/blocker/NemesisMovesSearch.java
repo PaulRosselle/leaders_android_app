@@ -26,12 +26,13 @@ import org.json.JSONObject;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 public final class NemesisMovesSearch {
     private NemesisMovesSearch(){
@@ -102,19 +103,10 @@ public final class NemesisMovesSearch {
     @NonNull
     private static List<Character> getActiveTeamCharacters(@NonNull Game game,
                                                            @NonNull TeamColor activeTeam) {
-        List<Character> characters = new ArrayList<>();
-
-        for (Cell cell : game.getBoard().getCells().values()) {
-            Character character = cell.getCharacter();
-            // Nemesis cannot use her action normally and is therefore not included within
-            // the active team characters (she will still react to an enemy leader movement)
-            if (character != null && character.getTeamColor() == activeTeam &&
-                    character.getCharacterType() != CharacterType.Nemesis) {
-                characters.add(character);
-            }
-        }
-
-        return characters;
+        return BoardQuery.findCharacterCells(game.getBoard(), activeTeam, null).stream()
+                .map(Cell::getCharacter)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
     }
 
     @NonNull
