@@ -26,13 +26,13 @@ import com.leaders.gamelogic.entities.Character;
 import com.leaders.gamelogic.entities.Game;
 import com.leaders.gamelogic.entities.GameContext;
 import com.leaders.gamelogic.entities.GameHistory;
-import com.leaders.gamelogic.enums.CharacterType;
 import com.leaders.gamelogic.enums.TeamColor;
 import com.leaders.gamelogic.factories.GameActionHandlerFactory;
 import com.leaders.gamelogic.factories.GameFactory;
 import com.leaders.gamelogic.handlers.GameActionHandler;
 import com.leaders.gamelogic.historyentries.IPhase;
 import com.leaders.gamelogic.historyentries.segments.ActionsPhase;
+import com.leaders.gamelogic.queries.BoardQuery;
 import com.leaders.gamelogic.queries.GameHistoryQuery;
 import com.leaders.puzzlelogic.serializers.SerializationContext;
 import com.leaders.puzzlelogic.serializers.entities.GameHistorySerializer;
@@ -45,6 +45,7 @@ import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.ConcurrentHashMap;
@@ -55,6 +56,7 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.stream.Collectors;
 
 public final class PuzzleSolverActivity extends BaseActivity {
     @NonNull
@@ -268,19 +270,10 @@ public final class PuzzleSolverActivity extends BaseActivity {
     @NonNull
     private List<Character> getActiveTeamCharacters(@NonNull Game game,
                                                     @NonNull TeamColor activeTeam) {
-        List<Character> characters = new ArrayList<>();
-
-        for (Cell cell : game.getBoard().getCells().values()) {
-            Character character = cell.getCharacter();
-            // Nemesis cannot use her action normally and is therefore not included within
-            // the active team characters (she will still react to an enemy leader movement)
-            if (character != null && character.getTeamColor() == activeTeam &&
-                character.getCharacterType() != CharacterType.Nemesis) {
-                characters.add(character);
-            }
-        }
-
-        return characters;
+        return BoardQuery.findCharacterCells(game.getBoard(), activeTeam, null).stream()
+                .map(Cell::getCharacter)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
     }
 
     private void runSolverWorker(@NonNull Game baseGame,
