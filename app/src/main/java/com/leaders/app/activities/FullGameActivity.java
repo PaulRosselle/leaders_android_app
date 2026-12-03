@@ -77,6 +77,14 @@ public abstract class FullGameActivity extends CardSelectionActivity {
         return true;
     }
 
+    /**
+     * Largest board width (px) that leaves enough room for the card selector,
+     * or -1 if the board can keep its full width.
+     */
+    protected int getBoardWidthForCardSelector() {
+        return -1;
+    }
+
     //endregion
 
     //region BASE ACTIVITY OVERRIDEN METHODS
@@ -133,7 +141,8 @@ public abstract class FullGameActivity extends CardSelectionActivity {
                 pbvBottomPlayer,
                 Collections.singletonList(phvBottomPlayer),
                 visible ? Collections.singletonList(ccsvCardSelector) : Collections.emptyList(),
-                true
+                true,
+                visible ? getBoardWidthForCardSelector() : -1
         );
 
         ccsvCardSelector.setVisibility(visible ? View.VISIBLE : View.GONE);

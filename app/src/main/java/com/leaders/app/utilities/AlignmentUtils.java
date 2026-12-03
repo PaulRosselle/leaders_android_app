@@ -16,8 +16,18 @@ import com.leaders.app.views.duel.PlayerBottomView;
 import java.util.List;
 
 public class AlignmentUtils {
+    private static final int BOARD_SIDE_MARGIN_DP = 8;
+
     private AlignmentUtils(){
         throw new AssertionError("Cannot instantiate utility class");
+    }
+
+
+    public static void alignBoardView(boolean alignBottom, @NonNull BoardView bdvBoard,
+                                      @NonNull PlayerBottomView pbvPlayer,
+                                      @NonNull List<View> boundedViews, @NonNull List<View> fadingViews,
+                                      boolean animateTransition) {
+        alignBoardView(alignBottom, bdvBoard, pbvPlayer, boundedViews, fadingViews, animateTransition, -1);
     }
 
     public static void alignBoardView(boolean alignBottom,
@@ -25,7 +35,8 @@ public class AlignmentUtils {
                                       @NonNull PlayerBottomView pbvPlayer,
                                       @NonNull List<View> boundedViews,
                                       @NonNull List<View> fadingViews,
-                                      boolean animateTransition) {
+                                      boolean animateTransition,
+                                      int boardWidthPx) {
         if (animateTransition) {
             ConstraintLayout parent = (ConstraintLayout) bdvBoard.getParent();
             TransitionSet transition = new TransitionSet();
@@ -51,23 +62,40 @@ public class AlignmentUtils {
             TransitionManager.beginDelayedTransition(parent, transition);
         }
 
+        float density = bdvBoard.getResources().getDisplayMetrics().density;
+        boolean limitedWidth = alignBottom && boardWidthPx > 0;
+
         ConstraintLayout.LayoutParams boardParams = (ConstraintLayout.LayoutParams) bdvBoard.getLayoutParams();
         ConstraintLayout.LayoutParams playerViewParams = (ConstraintLayout.LayoutParams) pbvPlayer.getLayoutParams();
-        // When recruiting, every view is aligned on top of each other
+
+        boardParams.width = limitedWidth ? boardWidthPx : ConstraintLayout.LayoutParams.MATCH_CONSTRAINT;
+
         if (alignBottom) {
             boardParams.verticalBias = 0f;
             playerViewParams.verticalBias = 0f;
-            float dpRatio = bdvBoard.getResources().getDisplayMetrics().density;
-            int boardHeight = bdvBoard.getMeasuredHeight();
-            float playerHeaderHeight = boardHeight * (72f / 1177f);
+
+            int boardHeight;
+            int playerViewHeight;
+            if (limitedWidth) {
+                boardHeight = Math.round(boardWidthPx * BoardView.HEIGHT_TO_WIDTH_RATIO);
+                int pbvWidth = boardWidthPx + Math.round(2 * BOARD_SIDE_MARGIN_DP * density);
+                pbvPlayer.measure(
+                        View.MeasureSpec.makeMeasureSpec(pbvWidth, View.MeasureSpec.EXACTLY),
+                        View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+                );
+                playerViewHeight = pbvPlayer.getMeasuredHeight();
+            } else {
+                boardHeight = bdvBoard.getMeasuredHeight();
+                playerViewHeight = pbvPlayer.getMeasuredHeight();
+            }
+
+            float playerHeaderHeight = boardHeight * BoardView.PLAYER_HEADER_TO_HEIGHT_RATIO;
             int boardMargin = 8;
             int playerViewMargin = boardMargin + 8;
 
-            boardParams.topMargin = (int) (playerHeaderHeight + boardMargin * dpRatio);
-            playerViewParams.topMargin = (int) (boardHeight - pbvPlayer.getMeasuredHeight() +
-                    playerHeaderHeight * 2 + playerViewMargin * dpRatio);
-
-        // By default, each playerView is on a vertical extremity while the board is centered
+            boardParams.topMargin = (int) (playerHeaderHeight + boardMargin * density);
+            playerViewParams.topMargin = (int) (boardHeight - playerViewHeight +
+                    playerHeaderHeight * 2 + playerViewMargin * density);
         } else {
             boardParams.verticalBias = 0.5f;
             playerViewParams.verticalBias = 1f;

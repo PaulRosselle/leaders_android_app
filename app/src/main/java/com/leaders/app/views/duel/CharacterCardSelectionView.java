@@ -461,7 +461,6 @@ public final class CharacterCardSelectionView extends ConstraintLayout {
         shineAnimator.start();
     }
 
-
     public void stopShineAnimation() {
         if (shineAnimator != null) {
             fsvShineEffect.stopShine();
@@ -470,6 +469,33 @@ public final class CharacterCardSelectionView extends ConstraintLayout {
         }
     }
 
+    /**
+     * Height needed to display {@code visibleRows} rows of portraits (e.g. 1.5) for a view
+     * of the given width, without relying on the current layout state.
+     */
+    public int computeMinHeight(int viewWidthPx, float visibleRows) {
+        float density = getResources().getDisplayMetrics().density;
+        int spacingPx = (int) (portraitSpacing * density);
+        int scrollMarginPx = (int) (4 * density);   // marges de scvPortraits
+        int llyPaddingPx = (int) (4 * density);     // padding haut/bas de llyPortraits
+        int groupMarginPx = (int) (2 * density);    // marges haut/bas de chaque groupe (getPortraitsGroupLP)
+
+        int frameH = ofvPortraits.getPaddingLeft() + ofvPortraits.getPaddingRight();
+        int frameV = ofvPortraits.getPaddingTop() + ofvPortraits.getPaddingBottom();
+
+        int portraitWidth = (viewWidthPx - frameH - 2 * scrollMarginPx
+                - 2 * portraitsPerGroup * spacingPx) / portraitsPerGroup;
+
+        // PortraitView est en adjustViewBounds : on mesure une sonde pour obtenir le ratio
+        PortraitView probe = new PortraitView(getContext(), null);
+        probe.measure(
+                MeasureSpec.makeMeasureSpec(portraitWidth, MeasureSpec.EXACTLY),
+                MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+        );
+        int rowHeight = probe.getMeasuredHeight() + 2 * groupMarginPx;
+
+        return Math.round(frameV + 2 * scrollMarginPx + 2 * llyPaddingPx + rowHeight * visibleRows);
+    }
 
     @Override
     protected void onDetachedFromWindow() {
