@@ -85,6 +85,15 @@ public class RulesTutorialGameActivity extends FullGameActivity implements
         return R.id.hlvNextPhase_actRulesTutorialGame;
     }
 
+    @Override
+    protected int getBoardWidthForCardSelector() {
+        float d = getResources().getDisplayMetrics().density;
+        // +8 dp : marginTop de ptvBot
+        int top = findViewById(R.id.btnBack_actRulesTutorialGame).getBottom() + Math.round(8 * d);
+        int bottom = findViewById(R.id.btnUndoLastAction_actRulesTutorialGame).getTop();
+        return computeBoardWidthForCardSelector(top, bottom);
+    }
+
     //endregion
 
     //region BASE ACTIVITY OVERRIDEN METHODS
