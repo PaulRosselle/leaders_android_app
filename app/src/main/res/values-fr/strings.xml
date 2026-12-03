@@ -217,13 +217,13 @@
     <string name="test_out_characters">tester les personnages</string>
     <string name="online_guide">guide sur le site officiel</string>
     <string name="extra_infos">Informations supplémentaires</string>
-    <string name="tutorial_capture_before">Pour gagner, vous devez amener deux de vos personnages sur des cases adjacentes au leader adverse {IMAGE_1}.\nDurant votre tour, chacun de vos personnages peut se déplacer d\'une case.</string>
+    <string name="tutorial_capture_before">Pour gagner, vous devez amener deux de vos personnages sur des cases adjacentes au leader adverse &#xFFFC;.\nDurant votre tour, chacun de vos personnages peut se déplacer d\'une case.</string>
     <string name="tutorial_capture_after">La plupart des personnages peuvent faire plus que se déplacer d\'une case.\n\nDécouvrez cela dans le chapitre suivant.</string>
     <string name="tutorial_capture_info">Vous pouvez jouer vos personnages dans l\'ordre de votre choix. De plus, rien ne vous oblige à jouer tous vos personnages. Vous pouvez tout à fait n\'en jouer qu\'un puis mettre fin à votre tour.</string>
-    <string name="tutorial_active_abilities_before">Les personnages avec une {IMAGE_1} compétence active peuvent l\'utiliser au lieu de se déplacer d\'une case.\nL\'acrobate {IMAGE_2} peut sauter au dessus d\'un pion et l\'illusionniste {IMAGE_3} peut échanger sa place.</string>
+    <string name="tutorial_active_abilities_before">Les personnages avec une &#xFFFC; compétence active peuvent l\'utiliser au lieu de se déplacer d\'une case.\nL\'acrobate &#xFFFC; peut sauter au dessus d\'un pion et l\'illusionniste &#xFFFC; peut échanger sa place.</string>
     <string name="tutorial_active_abilities_after">Certaines compétences n\'ont pas besoin d\'être activées en consommant une action.\n\nDécouvrez cela dans le chapitre suivant.</string>
     <string name="tutorial_active_abilities_info">Restez appuyé sur un personnage pour découvrir sa compétence.\n\nAmenez 2 de vos personnages sur des cases adjacentes au leader adverse pour le capturer et gagner. Votre leader peut prendre part à la capture du leader adverse.</string>
-    <string name="tutorial_passive_abilities_before">Une {IMAGE_1} compétence passive est toujours active, même après que son personnage se soit déplacé.\nLe vizir {IMAGE_2} permet à votre leader {IMAGE_3} de se déplacer jusqu\'à 2 cases.</string>
+    <string name="tutorial_passive_abilities_before">Une &#xFFFC; compétence passive est toujours active, même après que son personnage se soit déplacé.\nLe vizir &#xFFFC; permet à votre leader &#xFFFC; de se déplacer jusqu\'à 2 cases.</string>
     <string name="tutorial_passive_abilities_after">Une fois vos personnages joués, vous pouvez recruter de nouveaux personnages.\n\nDécouvrez cela dans le chapitre suivant.</string>
     <string name="tutorial_passive_abilities_info">Restez appuyé sur un personnage pour découvrir sa compétence.\n\nLes compétences passives de vos personnages restent actives durant le tour de votre adversaire.\n\nVotre leader ne peut pas se déplacer sur une case où il serait capturé.</string>
     <string name="tutorial_recruitment_before">Chaque tour, après avoir joué vos personnages vous pouvez en recruter un nouveau. Votre adversaire a commencé, à vous de recruter.</string>
@@ -270,7 +270,7 @@
     <string name="game_ended">partie terminÉe</string>
     <string name="random">alÉatoire</string>
     <string name="help">Aide</string>
-    <string name="help_message">Restez appuyé sur un personnage pour afficher sa compétence.\n\nLe bouton \"{IMAGE_1}\" annule votre dernière action.\nCliquer sur un élément non-interactif annule l\'action en cours.\n\nRappel : Pour gagner, capturez le leader adverse en plaçant 2 de vos personnages sur des cases adjacentes à la sienne, ou encerclez-le complètement.\nChacun de vos personnages dispose d\'une action par tour. Vous n\'êtes pas obligé de tous les jouer pendant votre tour.</string>
+    <string name="help_message">Restez appuyé sur un personnage pour afficher sa compétence.\n\nLe bouton \"&#xFFFC;\" annule votre dernière action.\nCliquer sur un élément non-interactif annule l\'action en cours.\n\nRappel : Pour gagner, capturez le leader adverse en plaçant 2 de vos personnages sur des cases adjacentes à la sienne, ou encerclez-le complètement.\nChacun de vos personnages dispose d\'une action par tour. Vous n\'êtes pas obligé de tous les jouer pendant votre tour.</string>
     <string name="enemy_nemesis_must_play">La Nemesis adverse doit jouer</string>
     <string name="choose_the_move">Choisir le coup</string>
     <string name="searching_for_a_move_able_to_block_you">Recherche du meilleur coup adverse…</string>
