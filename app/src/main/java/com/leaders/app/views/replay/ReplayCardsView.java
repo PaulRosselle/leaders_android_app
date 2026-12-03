@@ -5,6 +5,7 @@ import android.transition.Fade;
 import android.transition.Transition;
 import android.transition.TransitionManager;
 import android.util.AttributeSet;
+import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -18,6 +19,7 @@ import com.leaders.app.entities.PortraitInfo;
 import com.leaders.app.enums.CharacterSkinType;
 import com.leaders.app.enums.PortraitDisplayMode;
 import com.leaders.app.utilities.CharacterCardUtils;
+import com.leaders.app.utilities.PortraitPanelUtils;
 import com.leaders.app.views.portrait.PortraitGroupView;
 import com.leaders.app.views.portrait.PortraitView;
 import com.leaders.gamelogic.entities.Game;
@@ -48,6 +50,10 @@ public final class ReplayCardsView extends ConstraintLayout {
 
     private OnLongClickListener onPortraitLongClickListener;
 
+    private int portraitsPerGroup = DEFAULT_PORTRAITS_PER_GROUP;
+    private int portraitSpacing = DEFAULT_PORTRAIT_SPACING;
+    private int groupCount = DEFAULT_PORTRAITS_GROUP_COUNT;
+
 
     public ReplayCardsView(@NonNull Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
@@ -69,6 +75,10 @@ public final class ReplayCardsView extends ConstraintLayout {
                 portraitGroups = getDefaultPortraitGroups(); break;
             default: throw new IllegalStateException("No portrait update possible for game mode: " + gameMode);
         }
+        boolean discovery = gameMode == GameMode.Discovery;
+        portraitsPerGroup = discovery ? DISCOVERY_PORTRAITS_PER_GROUP : DEFAULT_PORTRAITS_PER_GROUP;
+        portraitSpacing = discovery ? DISCOVERY_PORTRAIT_SPACING : DEFAULT_PORTRAIT_SPACING;
+        groupCount = portraitGroups.size();
 
         llyPortraits.removeAllViews();
         portraitViews.clear();
@@ -288,6 +298,22 @@ public final class ReplayCardsView extends ConstraintLayout {
             ((PortraitGroupView) llyPortraits.getChildAt(i))
                     .setPortraitsLongClickListener(onLongClickListener);
         }
+    }
+
+    public int computeMinHeight(int viewWidthPx, float visibleRows) {
+        float d = getResources().getDisplayMetrics().density;
+        View frame = findViewById(R.id.ornateFrameView);
+        int frameH = frame.getPaddingLeft() + frame.getPaddingRight();
+        int frameV = frame.getPaddingTop() + frame.getPaddingBottom();
+
+        int rowWidth = viewWidthPx - frameH - Math.round(8 * d);
+        int row = PortraitPanelUtils.computeRowHeight(getContext(), rowWidth,
+                portraitsPerGroup, portraitSpacing, GROUP_MARGIN_TOP, 0,
+                PortraitDisplayMode.Hexagonal);
+
+        float rows = Math.min(visibleRows, groupCount);
+
+        return frameV + Math.round(10 * d) + Math.round(row * rows);
     }
 
     public void show(boolean animate) {
