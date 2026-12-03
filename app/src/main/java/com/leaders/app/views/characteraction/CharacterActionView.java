@@ -100,8 +100,7 @@ public final class CharacterActionView extends LinearLayoutCompat {
         imvActiveAbility.setVisibility(GONE);
         chvTargetCharacter.setVisibility(GONE);
 
-        List<CharacterActionMotion> motions = characterAction.getMotions();
-        setDestinationText(motions.get(motions.size() - 1).getTargets().get(0));
+        setDestinationText(getMotionTarget(characterAction.getMotions().get(0)));
     }
 
     private void handleCharacterAbility(@NonNull CharacterAction characterAction) {
@@ -112,8 +111,7 @@ public final class CharacterActionView extends LinearLayoutCompat {
             motion = motions.get(motions.size() - 1);
         }
 
-        List<CharacterActionTarget> targets = motion.getTargets();
-        CharacterActionTarget abilityTarget = targets.get(targets.size() - 1);
+        CharacterActionTarget abilityTarget = getMotionTarget(motion);
 
         imvActiveAbility.setVisibility(VISIBLE);
 
@@ -132,9 +130,34 @@ public final class CharacterActionView extends LinearLayoutCompat {
         }
     }
 
+    @NonNull
+    private CharacterActionTarget getMotionTarget(@NonNull CharacterActionMotion motion) {
+        List<CharacterActionTarget> targets = motion.getTargets();
+
+        if (useLastTarget(motion.getMotionType())) {
+            return targets.get(targets.size() - 1);
+        }
+        return targets.get(0);
+    }
+
+    private boolean useLastTarget(@NonNull CharacterMotionType motionType) {
+        return List.of(
+                CharacterMotionType.Move,
+                CharacterMotionType.Add,
+                CharacterMotionType.Remove,
+                CharacterMotionType.Push,
+                CharacterMotionType.Swap,
+                CharacterMotionType.Fly,
+                CharacterMotionType.Jump,
+                CharacterMotionType.Teleport
+        ).contains(motionType);
+    }
+
     private boolean isSingleInteractionMotion(@NonNull CharacterActionMotion motion) {
         return List.of(
+                CharacterMotionType.Move,
                 CharacterMotionType.Transform,
+                CharacterMotionType.Untransform,
                 CharacterMotionType.Add,
                 CharacterMotionType.Remove,
                 CharacterMotionType.Push,
@@ -150,5 +173,4 @@ public final class CharacterActionView extends LinearLayoutCompat {
                 CharacterMotionType.Swap
         ).contains(motion.getMotionType());
     }
-
 }
