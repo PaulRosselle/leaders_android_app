@@ -6,6 +6,7 @@ import androidx.lifecycle.MediatorLiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
+import com.leaders.app.entities.PuzzleSearchPreferences;
 import com.leaders.puzzlelogic.entities.PuzzleSave;
 import com.leaders.puzzlelogic.enums.PuzzleCategory;
 
@@ -18,20 +19,30 @@ import java.util.Objects;
 
 public final class PuzzleSaveListViewModel extends ViewModel {
     private PuzzleCategory category;
-    private final Map<PuzzleCategory, PuzzleSortMode> sortModeByCategory;
+    private final Map<PuzzleCategory, PuzzleSearchPreferences> preferencesByCategory;
+    private boolean preferencesInitialized;
     private final MutableLiveData<List<PuzzleSave>> sourceSaves;
     private final MutableLiveData<PuzzleSaveCriteria> criteria;
     private final MediatorLiveData<List<PuzzleSave>> displayedSaves;
 
     public PuzzleSaveListViewModel() {
         category = PuzzleCategory.Official;
-        sortModeByCategory = new EnumMap<>(PuzzleCategory.class);
+        preferencesByCategory = new EnumMap<>(PuzzleCategory.class);
+        preferencesInitialized = false;
         sourceSaves = new MutableLiveData<>(Collections.emptyList());
         criteria = new MutableLiveData<>(PuzzleSaveCriteria.DEFAULT);
         displayedSaves = new MediatorLiveData<>();
 
         displayedSaves.addSource(sourceSaves, saves -> refresh());
         displayedSaves.addSource(criteria, c -> refresh());
+    }
+
+    public void initPreferences(@NonNull Map<PuzzleCategory, PuzzleSearchPreferences> saved) {
+        if (preferencesInitialized) {
+            return;
+        }
+        preferencesInitialized = true;
+        preferencesByCategory.putAll(saved);
     }
 
     // Complete, unfiltered list (used to build filter options)
@@ -60,25 +71,24 @@ public final class PuzzleSaveListViewModel extends ViewModel {
     }
 
     @NonNull
-    public static PuzzleSortMode getDefaultSortMode(@NonNull PuzzleCategory category) {
-        return category == PuzzleCategory.Custom
-                ? PuzzleSortMode.DIFFICULTY_ASC
-                : PuzzleSortMode.NAME_ASC;
+    public PuzzleSearchPreferences getPreferences(@NonNull PuzzleCategory category) {
+        PuzzleSearchPreferences preferences = preferencesByCategory.get(category);
+        return preferences != null ? preferences : PuzzleSearchPreferences.getDefault();
     }
 
     public void setCategory(@NonNull PuzzleCategory category) {
         this.category = category;
-        PuzzleSortMode sortMode = sortModeByCategory.get(category);
-        updateCriteria(getCriteria().withSortMode(
-                sortMode != null ? sortMode : getDefaultSortMode(category)));
+        PuzzleSearchPreferences p = getPreferences(category);
+        updateCriteria(getCriteria().withSortMode(p.getSortMode()).withFilters(p.getFilters()));
     }
 
     public void setSortMode(@NonNull PuzzleSortMode sortMode) {
-        sortModeByCategory.put(category, sortMode);
+        preferencesByCategory.put(category, getPreferences(category).withSortMode(sortMode));
         updateCriteria(getCriteria().withSortMode(sortMode));
     }
 
     public void setFilters(@NonNull PuzzleSaveFilters filters) {
+        preferencesByCategory.put(category, getPreferences(category).withFilters(filters));
         updateCriteria(getCriteria().withFilters(filters));
     }
 
