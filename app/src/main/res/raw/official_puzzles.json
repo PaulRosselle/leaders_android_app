@@ -714,7 +714,7 @@
       "id": 4,
       "lifetime": "ActionsPhase",
       "difficulty": "Medium",
-      "datas":{
+      "datas": {
         "config": {
           "players": [
             {
@@ -945,7 +945,7 @@
       "id": 5,
       "lifetime": "ActionsPhase",
       "difficulty": "Medium",
-      "datas":{
+      "datas": {
         "config": {
           "players": [
             {
@@ -14113,6 +14113,648 @@
                   "position": {
                     "x": 2,
                     "y": 0
+                  }
+                }
+              ],
+              "type": "Recruitment"
+            }
+          ]
+        },
+        "entries": [
+          {
+            "team_color": "Black",
+            "turn_start_phase": {
+              "start_action": {
+                "transition_type": "Start",
+                "transition_target": "TurnStartPhase"
+              },
+              "end_action": {
+                "transition_type": "End",
+                "transition_target": "TurnStartPhase"
+              },
+              "turn_team_color": "Black",
+              "actions": []
+            },
+            "actions_phase": {
+              "start_action": {
+                "transition_type": "Start",
+                "transition_target": "ActionsPhase"
+              },
+              "turn_team_color": "Black",
+              "actions": []
+            },
+            "recruitment_phase": {
+              "turn_team_color": "Black",
+              "actions": []
+            },
+            "turn_end_phase": {
+              "turn_team_color": "Black",
+              "actions": []
+            },
+            "type": "turn"
+          }
+        ]
+      }
+    },
+    {
+      "id": 60,
+      "lifetime": "ActionsPhase",
+      "difficulty": "Medium",
+      "datas": {
+        "config": {
+          "players": [
+            {
+              "team_color": "Black",
+              "name": "Player"
+            },
+            {
+              "team_color": "White",
+              "name": "Puzzle"
+            }
+          ],
+          "first_player": {
+            "team_color": "Black",
+            "name": "Player"
+          },
+          "game_mode": "Puzzle",
+          "initial_recruitable_cards": [],
+          "initial_placements": [
+            {
+              "motions": [
+                {
+                  "motion_type": "Add",
+                  "character": {
+                    "uuid": "b872520e-ab98-4396-b5ca-8090503cc33a",
+                    "character_type": "Brewmaster",
+                    "team_color": "Black"
+                  },
+                  "position": {
+                    "x": 1,
+                    "y": 3
+                  }
+                }
+              ],
+              "type": "Recruitment"
+            },
+            {
+              "motions": [
+                {
+                  "motion_type": "Add",
+                  "character": {
+                    "uuid": "dbbc28b6-84bf-45bf-aeec-cc295171dafa",
+                    "character_type": "Illusionist",
+                    "team_color": "Black"
+                  },
+                  "position": {
+                    "x": 2,
+                    "y": 0
+                  }
+                }
+              ],
+              "type": "Recruitment"
+            },
+            {
+              "motions": [
+                {
+                  "motion_type": "Add",
+                  "character": {
+                    "uuid": "486df7d7-1c4f-4faf-b985-00ea924b0476",
+                    "character_type": "Vizier",
+                    "team_color": "Black"
+                  },
+                  "position": {
+                    "x": 2,
+                    "y": 1
+                  }
+                }
+              ],
+              "type": "Recruitment"
+            },
+            {
+              "motions": [
+                {
+                  "motion_type": "Add",
+                  "character": {
+                    "uuid": "58dbea56-da92-4926-84f5-0e6f04ac9906",
+                    "character_type": "LeaderQueen",
+                    "team_color": "Black"
+                  },
+                  "position": {
+                    "x": 4,
+                    "y": 3
+                  }
+                }
+              ],
+              "type": "Recruitment"
+            },
+            {
+              "motions": [
+                {
+                  "motion_type": "Add",
+                  "character": {
+                    "uuid": "f83059e3-08ed-4e19-a248-b2495a25da28",
+                    "character_type": "RoyalGuard",
+                    "team_color": "Black"
+                  },
+                  "position": {
+                    "x": 5,
+                    "y": 0
+                  }
+                }
+              ],
+              "type": "Recruitment"
+            },
+            {
+              "motions": [
+                {
+                  "motion_type": "Add",
+                  "character": {
+                    "uuid": "ad0e83c5-aae2-4796-a265-094c31925918",
+                    "character_type": "LeaderVermilion",
+                    "team_color": "White"
+                  },
+                  "position": {
+                    "x": 0,
+                    "y": 0
+                  }
+                }
+              ],
+              "type": "Recruitment"
+            },
+            {
+              "motions": [
+                {
+                  "motion_type": "Add",
+                  "character": {
+                    "uuid": "598ff448-d0dc-45fb-b465-98fa02f49919",
+                    "character_type": "Bruiser",
+                    "team_color": "White"
+                  },
+                  "position": {
+                    "x": 1,
+                    "y": 1
+                  }
+                }
+              ],
+              "type": "Recruitment"
+            },
+            {
+              "motions": [
+                {
+                  "motion_type": "Add",
+                  "character": {
+                    "uuid": "b443a027-ba75-4299-8d1a-29434cf2145d",
+                    "character_type": "Assassin",
+                    "team_color": "White"
+                  },
+                  "position": {
+                    "x": 2,
+                    "y": 3
+                  }
+                }
+              ],
+              "type": "Recruitment"
+            },
+            {
+              "motions": [
+                {
+                  "motion_type": "Add",
+                  "character": {
+                    "uuid": "97682e2d-67f5-4d9a-a04c-ab171fe0d05e",
+                    "character_type": "Cub",
+                    "team_color": "White"
+                  },
+                  "position": {
+                    "x": 3,
+                    "y": 3
+                  }
+                }
+              ],
+              "type": "Recruitment"
+            },
+            {
+              "motions": [
+                {
+                  "motion_type": "Add",
+                  "character": {
+                    "uuid": "50732583-f0e4-46d1-ba61-5c942ad212c3",
+                    "character_type": "Hermit",
+                    "team_color": "White"
+                  },
+                  "position": {
+                    "x": 4,
+                    "y": 2
+                  }
+                }
+              ],
+              "type": "Recruitment"
+            },
+            {
+              "motions": [
+                {
+                  "motion_type": "Add",
+                  "character": {
+                    "uuid": "ac4b2a11-4f35-4aee-826f-03cd00e25414",
+                    "character_type": "Nemesis",
+                    "team_color": "White"
+                  },
+                  "position": {
+                    "x": 6,
+                    "y": 1
+                  }
+                }
+              ],
+              "type": "Recruitment"
+            }
+          ]
+        },
+        "entries": [
+          {
+            "team_color": "Black",
+            "turn_start_phase": {
+              "start_action": {
+                "transition_type": "Start",
+                "transition_target": "TurnStartPhase"
+              },
+              "end_action": {
+                "transition_type": "End",
+                "transition_target": "TurnStartPhase"
+              },
+              "turn_team_color": "Black",
+              "actions": []
+            },
+            "actions_phase": {
+              "start_action": {
+                "transition_type": "Start",
+                "transition_target": "ActionsPhase"
+              },
+              "turn_team_color": "Black",
+              "actions": []
+            },
+            "recruitment_phase": {
+              "turn_team_color": "Black",
+              "actions": []
+            },
+            "turn_end_phase": {
+              "turn_team_color": "Black",
+              "actions": []
+            },
+            "type": "turn"
+          }
+        ]
+      }
+    },
+    {
+      "id": 61,
+      "lifetime": "ActionsPhase",
+      "difficulty": "Easy",
+      "datas": {
+        "config": {
+          "players": [
+            {
+              "team_color": "Black",
+              "name": "Player"
+            },
+            {
+              "team_color": "White",
+              "name": "Puzzle"
+            }
+          ],
+          "first_player": {
+            "team_color": "Black",
+            "name": "Player"
+          },
+          "game_mode": "Puzzle",
+          "initial_recruitable_cards": [],
+          "initial_placements": [
+            {
+              "motions": [
+                {
+                  "motion_type": "Add",
+                  "character": {
+                    "uuid": "b2e587fb-227b-432f-baae-87d003af3c0d",
+                    "character_type": "Manipulator",
+                    "team_color": "Black"
+                  },
+                  "position": {
+                    "x": 0,
+                    "y": 1
+                  }
+                }
+              ],
+              "type": "Recruitment"
+            },
+            {
+              "motions": [
+                {
+                  "motion_type": "Add",
+                  "character": {
+                    "uuid": "50100fe7-f9dd-41cd-9da9-bf1faac8f17c",
+                    "character_type": "Wanderer",
+                    "team_color": "Black"
+                  },
+                  "position": {
+                    "x": 1,
+                    "y": 3
+                  }
+                }
+              ],
+              "type": "Recruitment"
+            },
+            {
+              "motions": [
+                {
+                  "motion_type": "Add",
+                  "character": {
+                    "uuid": "2dd2f7c6-efa4-4e31-9fe7-33ded1dc427e",
+                    "character_type": "LeaderKing",
+                    "team_color": "Black"
+                  },
+                  "position": {
+                    "x": 4,
+                    "y": 5
+                  }
+                }
+              ],
+              "type": "Recruitment"
+            },
+            {
+              "motions": [
+                {
+                  "motion_type": "Add",
+                  "character": {
+                    "uuid": "ed110e02-f517-41f2-8801-4de7a24e9488",
+                    "character_type": "Bruiser",
+                    "team_color": "Black"
+                  },
+                  "position": {
+                    "x": 5,
+                    "y": 2
+                  }
+                }
+              ],
+              "type": "Recruitment"
+            },
+            {
+              "motions": [
+                {
+                  "motion_type": "Add",
+                  "character": {
+                    "uuid": "d7b3e53e-3a17-499a-8928-0c5e6766d420",
+                    "character_type": "Archer",
+                    "team_color": "White"
+                  },
+                  "position": {
+                    "x": 3,
+                    "y": 3
+                  }
+                }
+              ],
+              "type": "Recruitment"
+            },
+            {
+              "motions": [
+                {
+                  "motion_type": "Add",
+                  "character": {
+                    "uuid": "ecbd5b04-d58f-45ed-9ed3-e151eb53a3fb",
+                    "character_type": "RoyalGuard",
+                    "team_color": "White"
+                  },
+                  "position": {
+                    "x": 4,
+                    "y": 0
+                  }
+                }
+              ],
+              "type": "Recruitment"
+            },
+            {
+              "motions": [
+                {
+                  "motion_type": "Add",
+                  "character": {
+                    "uuid": "e295e1e4-4934-4a07-80c3-750315062d6f",
+                    "character_type": "LeaderQueen",
+                    "team_color": "White"
+                  },
+                  "position": {
+                    "x": 5,
+                    "y": 1
+                  }
+                }
+              ],
+              "type": "Recruitment"
+            },
+            {
+              "motions": [
+                {
+                  "motion_type": "Add",
+                  "character": {
+                    "uuid": "dd6a50a4-fda5-4d12-9726-1c512870bafe",
+                    "character_type": "Vizier",
+                    "team_color": "White"
+                  },
+                  "position": {
+                    "x": 6,
+                    "y": 2
+                  }
+                }
+              ],
+              "type": "Recruitment"
+            }
+          ]
+        },
+        "entries": [
+          {
+            "team_color": "Black",
+            "turn_start_phase": {
+              "start_action": {
+                "transition_type": "Start",
+                "transition_target": "TurnStartPhase"
+              },
+              "end_action": {
+                "transition_type": "End",
+                "transition_target": "TurnStartPhase"
+              },
+              "turn_team_color": "Black",
+              "actions": []
+            },
+            "actions_phase": {
+              "start_action": {
+                "transition_type": "Start",
+                "transition_target": "ActionsPhase"
+              },
+              "turn_team_color": "Black",
+              "actions": []
+            },
+            "recruitment_phase": {
+              "turn_team_color": "Black",
+              "actions": []
+            },
+            "turn_end_phase": {
+              "turn_team_color": "Black",
+              "actions": []
+            },
+            "type": "turn"
+          }
+        ]
+      }
+    },
+    {
+      "id": 62,
+      "lifetime": "ActionsPhase",
+      "difficulty": "Easy",
+      "datas": {
+        "config": {
+          "players": [
+            {
+              "team_color": "Black",
+              "name": "Player"
+            },
+            {
+              "team_color": "White",
+              "name": "Puzzle"
+            }
+          ],
+          "first_player": {
+            "team_color": "Black",
+            "name": "Player"
+          },
+          "game_mode": "Puzzle",
+          "initial_recruitable_cards": [],
+          "initial_placements": [
+            {
+              "motions": [
+                {
+                  "motion_type": "Add",
+                  "character": {
+                    "uuid": "066d1a7b-6b41-4d81-99b0-400d2549a0f0",
+                    "character_type": "Archer",
+                    "team_color": "Black"
+                  },
+                  "position": {
+                    "x": 1,
+                    "y": 2
+                  }
+                }
+              ],
+              "type": "Recruitment"
+            },
+            {
+              "motions": [
+                {
+                  "motion_type": "Add",
+                  "character": {
+                    "uuid": "c16ec101-3478-4234-ab76-27584013d43a",
+                    "character_type": "Vizier",
+                    "team_color": "Black"
+                  },
+                  "position": {
+                    "x": 2,
+                    "y": 2
+                  }
+                }
+              ],
+              "type": "Recruitment"
+            },
+            {
+              "motions": [
+                {
+                  "motion_type": "Add",
+                  "character": {
+                    "uuid": "c4977569-e718-42c8-9a1e-161db2cfa4c2",
+                    "character_type": "LeaderQueen",
+                    "team_color": "Black"
+                  },
+                  "position": {
+                    "x": 2,
+                    "y": 5
+                  }
+                }
+              ],
+              "type": "Recruitment"
+            },
+            {
+              "motions": [
+                {
+                  "motion_type": "Add",
+                  "character": {
+                    "uuid": "b6d84edb-fbc5-4717-9584-99de13eeaf3b",
+                    "character_type": "RoyalGuard",
+                    "team_color": "Black"
+                  },
+                  "position": {
+                    "x": 5,
+                    "y": 4
+                  }
+                }
+              ],
+              "type": "Recruitment"
+            },
+            {
+              "motions": [
+                {
+                  "motion_type": "Add",
+                  "character": {
+                    "uuid": "5983a5f1-6b09-4608-bc08-ba86712681c1",
+                    "character_type": "Manipulator",
+                    "team_color": "White"
+                  },
+                  "position": {
+                    "x": 1,
+                    "y": 3
+                  }
+                }
+              ],
+              "type": "Recruitment"
+            },
+            {
+              "motions": [
+                {
+                  "motion_type": "Add",
+                  "character": {
+                    "uuid": "da7edd90-a83d-4372-8ad1-8a38c301a323",
+                    "character_type": "Bruiser",
+                    "team_color": "White"
+                  },
+                  "position": {
+                    "x": 3,
+                    "y": 2
+                  }
+                }
+              ],
+              "type": "Recruitment"
+            },
+            {
+              "motions": [
+                {
+                  "motion_type": "Add",
+                  "character": {
+                    "uuid": "5024a83a-0a60-4675-8bc5-cfd12512c722",
+                    "character_type": "Wanderer",
+                    "team_color": "White"
+                  },
+                  "position": {
+                    "x": 3,
+                    "y": 4
+                  }
+                }
+              ],
+              "type": "Recruitment"
+            },
+            {
+              "motions": [
+                {
+                  "motion_type": "Add",
+                  "character": {
+                    "uuid": "8ed37ff4-69a2-4cab-b5f8-5595cdfa04c6",
+                    "character_type": "LeaderKing",
+                    "team_color": "White"
+                  },
+                  "position": {
+                    "x": 4,
+                    "y": 1
                   }
                 }
               ],
