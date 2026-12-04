@@ -12,14 +12,28 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        app:layout_constraintGuide_percent="0.2" />
+        app:layout_constraintGuide_percent="@dimen/skin_form_guide_top" />
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/gdlBottom_vwCharacterSkinForm"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        app:layout_constraintGuide_percent="0.8" />
+        app:layout_constraintGuide_percent="@dimen/skin_form_guide_bottom" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/gdlStart_vwCharacterSkinForm"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        app:layout_constraintGuide_percent="@dimen/skin_form_guide_start" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/gdlEnd_vwCharacterSkinForm"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        app:layout_constraintGuide_percent="@dimen/skin_form_guide_end" />
 
     <View
         android:id="@+id/vwDialogBg_vwCharacterSkinForm"
@@ -29,9 +43,9 @@
         android:layout_marginEnd="8dp"
         android:background="@drawable/round_rect"
         app:layout_constraintBottom_toTopOf="@+id/gdlBottom_vwCharacterSkinForm"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/gdlTop_vwCharacterSkinForm" />
+        app:layout_constraintEnd_toStartOf="@+id/gdlEnd_vwCharacterSkinForm"
+        app:layout_constraintStart_toEndOf="@+id/gdlStart_vwCharacterSkinForm"
+        app:layout_constraintTop_toBottomOf="@+id/gdlTop_vwCharacterSkinForm" />
 
     <TextView
         android:id="@+id/txvTitle_vwCharacterSkinForm"
@@ -45,34 +59,29 @@
         android:textColor="@color/app_golden"
         android:textSize="@dimen/smaller_text_font_size"
         android:textStyle="bold"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.0"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/gdlTop_vwCharacterSkinForm"
-        app:layout_constraintVertical_bias="0.0" />
+        app:layout_constraintStart_toEndOf="@+id/gdlStart_vwCharacterSkinForm"
+        app:layout_constraintTop_toBottomOf="@+id/gdlTop_vwCharacterSkinForm" />
 
     <HorizontalScrollView
         android:id="@+id/hsvPortraits_vwCharacterSkinForm"
         android:layout_width="0dp"
-        android:layout_height="60dp"
+        android:layout_height="@dimen/skin_form_portrait_size"
         android:layout_marginStart="24dp"
         android:layout_marginTop="8dp"
         android:layout_marginEnd="24dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/txvTitle_vwCharacterSkinForm"
-        app:layout_constraintVertical_bias="0.0">
+        android:fillViewport="true"
+        android:scrollbars="none"
+        app:layout_constraintEnd_toStartOf="@+id/gdlEnd_vwCharacterSkinForm"
+        app:layout_constraintStart_toEndOf="@+id/gdlStart_vwCharacterSkinForm"
+        app:layout_constraintTop_toBottomOf="@+id/txvTitle_vwCharacterSkinForm">
 
         <LinearLayout
             android:id="@+id/llyPortraits_vwCharacterSkinForm"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:gravity="center_horizontal"
             android:orientation="horizontal" />
     </HorizontalScrollView>
-
-
 
     <com.leaders.app.views.decoration.OrnateFrameView
         android:layout_width="0dp"
@@ -82,8 +91,8 @@
         android:layout_marginEnd="24dp"
         android:layout_marginBottom="8dp"
         app:layout_constraintBottom_toTopOf="@+id/btnChoose_vwCharacterSkinForm"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toStartOf="@+id/gdlEnd_vwCharacterSkinForm"
+        app:layout_constraintStart_toEndOf="@+id/gdlStart_vwCharacterSkinForm"
         app:layout_constraintTop_toBottomOf="@+id/hsvPortraits_vwCharacterSkinForm">
 
         <androidx.recyclerview.widget.RecyclerView
@@ -95,12 +104,7 @@
             android:layout_marginEnd="2dp"
             android:layout_marginBottom="2dp"
             android:clipToPadding="false"
-            android:orientation="horizontal"
-            android:overScrollMode="never"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            android:overScrollMode="never" />
     </com.leaders.app.views.decoration.OrnateFrameView>
 
     <com.google.android.material.button.MaterialButton
@@ -118,10 +122,8 @@
         android:textSize="@dimen/default_text_font_size"
         app:cornerRadius="@dimen/default_corner_radius"
         app:layout_constraintBottom_toTopOf="@+id/gdlBottom_vwCharacterSkinForm"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="1.0"
+        app:layout_constraintEnd_toStartOf="@+id/gdlEnd_vwCharacterSkinForm"
+        app:layout_constraintStart_toEndOf="@+id/gdlStart_vwCharacterSkinForm"
         app:strokeColor="@color/app_golden"
         app:strokeWidth="@dimen/default_stroke_width" />
 
