@@ -65,6 +65,7 @@ public final class SearchToolbarView extends LinearLayout {
 
     private final EditText edtSearch;
     private final MaterialButton btnFilter;
+    private final TextView txvFilterBadge;
     private final MaterialButton btnSort;
 
     // Invariant: no empty sets in this map.
@@ -98,6 +99,7 @@ public final class SearchToolbarView extends LinearLayout {
 
         edtSearch = findViewById(R.id.edtSearch_vwSearchToolbar);
         btnFilter = findViewById(R.id.btnFilter_vwSearchToolbar);
+        txvFilterBadge = findViewById(R.id.txvFilterBadge_vwSearchToolbar);
         btnSort = findViewById(R.id.btnSort_vwSearchToolbar);
 
         initListeners();
@@ -133,6 +135,7 @@ public final class SearchToolbarView extends LinearLayout {
                 selectedFilters.put(entry.getKey(), new LinkedHashSet<>(entry.getValue()));
             }
         }
+        updateFilterBadge();
     }
 
     /** Replaces the entered text (state restoration). Does not notify listeners. */
@@ -278,6 +281,16 @@ public final class SearchToolbarView extends LinearLayout {
         }
     }
 
+    private void updateFilterBadge() {
+        int count = 0;
+        for (Set<String> ids : selectedFilters.values()) {
+            count += ids.size();
+        }
+
+        txvFilterBadge.setVisibility(count > 0 ? View.VISIBLE : View.GONE);
+        txvFilterBadge.setText(String.valueOf(count));
+    }
+
     private void onChipGroupChanged(@NonNull SearchToolbarFilterGroup group, @NonNull ChipGroup chipGroup) {
         Set<String> checked = new LinkedHashSet<>();
         for (int i = 0; i < chipGroup.getChildCount(); i++) {
@@ -327,9 +340,11 @@ public final class SearchToolbarView extends LinearLayout {
     }
 
     private void notifyFiltersChanged() {
+        updateFilterBadge();
         if (listener == null) {
             return;
         }
+
         Map<String, Set<String>> snapshot = new HashMap<>();
         for (Map.Entry<String, Set<String>> entry : selectedFilters.entrySet()) {
             snapshot.put(entry.getKey(), Collections.unmodifiableSet(new LinkedHashSet<>(entry.getValue())));
