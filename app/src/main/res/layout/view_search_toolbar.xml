@@ -34,26 +34,54 @@
         android:textSize="18dp"
         tools:ignore="LabelFor,SpUsage" />
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnFilter_vwSearchToolbar"
-        android:layout_width="@dimen/round_button_size"
-        android:layout_height="@dimen/round_button_size"
+    <FrameLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
         android:layout_marginEnd="4dp"
-        android:insetTop="0dp"
-        android:insetBottom="0dp"
-        android:padding="0dp"
-        android:contentDescription="@string/filter"
-        app:backgroundTint="@color/darker_background"
-        app:cornerRadius="@dimen/default_corner_radius"
-        app:icon="@drawable/icon_filter"
-        app:iconGravity="textStart"
-        app:iconPadding="0dp"
-        app:iconSize="@dimen/toolbar_button_icon_size"
-        app:iconTint="@color/font"
-        app:strokeColor="@color/font"
-        app:strokeWidth="@dimen/default_stroke_width" />
+        android:clipChildren="false"
+        android:clipToPadding="false">
 
-    <!-- Bouton Trier -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnFilter_vwSearchToolbar"
+            android:layout_width="@dimen/round_button_size"
+            android:layout_height="@dimen/round_button_size"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:padding="0dp"
+            android:contentDescription="@string/filter"
+            app:backgroundTint="@color/darker_background"
+            app:cornerRadius="@dimen/default_corner_radius"
+            app:icon="@drawable/icon_filter"
+            app:iconGravity="textStart"
+            app:iconPadding="0dp"
+            app:iconSize="@dimen/toolbar_button_icon_size"
+            app:iconTint="@color/font"
+            app:strokeColor="@color/font"
+            app:strokeWidth="@dimen/default_stroke_width" />
+
+        <TextView
+            android:id="@+id/txvFilterBadge_vwSearchToolbar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|end"
+            android:layout_marginTop="2dp"
+            android:layout_marginEnd="2dp"
+            android:background="@drawable/bg_filter_badge"
+            android:fontFamily="@font/jost"
+            android:gravity="center"
+            android:importantForAccessibility="no"
+            android:minWidth="18dp"
+            android:minHeight="18dp"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:textColor="@color/font"
+            android:textSize="12dp"
+            android:visibility="gone"
+            tools:text="3"
+            tools:visibility="visible" />
+
+    </FrameLayout>
+
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnSort_vwSearchToolbar"
         android:layout_width="@dimen/round_button_size"

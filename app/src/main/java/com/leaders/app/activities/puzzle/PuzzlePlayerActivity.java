@@ -20,6 +20,7 @@ import com.leaders.app.controllers.GameController;
 import com.leaders.app.entities.CharacterSkins;
 import com.leaders.app.entities.CorruptedDataDialog;
 import com.leaders.app.entities.LeadersApplication;
+import com.leaders.app.entities.PuzzleSearchPreferences;
 import com.leaders.app.entities.Settings;
 import com.leaders.app.enums.ActivityTransitionType;
 import com.leaders.app.enums.ActivityType;
@@ -52,6 +53,7 @@ import com.leaders.puzzlelogic.entities.blocker.NemesisBlocker;
 import com.leaders.puzzlelogic.entities.blocker.NemesisBlockerCallback;
 import com.leaders.puzzlelogic.entities.blocker.NemesisMoves;
 import com.leaders.puzzlelogic.enums.PuzzleCategory;
+import com.leaders.puzzlelogic.search.PuzzleSaveFilters;
 import com.leaders.puzzlelogic.search.PuzzleSortMode;
 import com.leaders.puzzlelogic.serializers.SerializationContext;
 import com.leaders.puzzlelogic.serializers.entities.GameHistorySerializer;
@@ -158,6 +160,9 @@ public final class PuzzlePlayerActivity extends PlayableActivity implements Neme
 
     private PuzzleSource puzzleSource;
     private List<? extends PuzzleSave> puzzleSaves;
+    private List<PuzzleSave> orderedPuzzleSaves = new ArrayList<>();
+    private PuzzleSaveFilters puzzleFilters = PuzzleSaveFilters.NONE;
+
     private PuzzleSave puzzleSave;
     private NemesisMoves nemesisMoves;
 
@@ -263,6 +268,7 @@ public final class PuzzlePlayerActivity extends PlayableActivity implements Neme
             }
         }
 
+        updatePuzzleOrder(settings);
         GameHistory puzzleGameHistory = null;
         if (puzzleIdx != -1) {
             puzzleSave = puzzleSaves.get(puzzleIdx);
@@ -584,34 +590,35 @@ public final class PuzzlePlayerActivity extends PlayableActivity implements Neme
     }
 
     private void onNextPuzzleClick(View v) {
-        int nextPuzzleIndex = puzzleSaves.indexOf(puzzleSave) + 1;
-        if (nextPuzzleIndex >= puzzleSaves.size()) {
-            nextPuzzleIndex = 0;
-        }
-        loadPuzzle(puzzleSaves.get(nextPuzzleIndex));
+        loadNeighborPuzzle(1);
     }
 
     private void onPreviousPuzzleClick(View v) {
-        int previousPuzzleIndex = puzzleSaves.indexOf(puzzleSave) - 1;
-        if (previousPuzzleIndex < 0) {
-            previousPuzzleIndex = puzzleSaves.size() - 1;
+        loadNeighborPuzzle(-1);
+    }
+
+    private void loadNeighborPuzzle(int direction) {
+        PuzzleSave target = findNeighborPuzzle(direction);
+        if (target != null) {
+            loadPuzzle(target);
         }
-        loadPuzzle(puzzleSaves.get(previousPuzzleIndex));
     }
 
-    private void restartPuzzle() {
-        controller.restartGame(puzzleSave.getPuzzleGameHistory());
-        setNextPuzzleVisible(false);
-        setEndTurnEnabled(canEndTurn());
-    }
-
-    private void loadPuzzle(@NonNull PuzzleSave puzzleSave) {
-        this.puzzleSave = puzzleSave;
-        nemesisMoves = NemesisMoves.loadForPuzzle(this, puzzleSave);
-
-        restartPuzzle();
-        updatePuzzleInfos();
-        hidePuzzleActions();
+    @Nullable
+    private PuzzleSave findNeighborPuzzle(int direction) {
+        int size = orderedPuzzleSaves.size();
+        int current = orderedPuzzleSaves.indexOf(puzzleSave);
+        if (current == -1) {
+            return null;
+        }
+        // step < size: we never come back to the current puzzle
+        for (int step = 1; step < size; step++) {
+            PuzzleSave candidate = orderedPuzzleSaves.get(Math.floorMod(current + direction * step, size));
+            if (puzzleFilters.matches(candidate)) {
+                return candidate;
+            }
+        }
+        return null;
     }
 
     private void onChangeAnimationSpeedClick(View v) {
@@ -714,8 +721,8 @@ public final class PuzzlePlayerActivity extends PlayableActivity implements Neme
 
     private boolean canChangePuzzle() {
         return puzzleSource != PuzzleSource.Editor &&
-                puzzleSaves.size() > 1 &&
-                puzzleSaves.contains(puzzleSave);
+                puzzleSaves.contains(puzzleSave) &&
+                findNeighborPuzzle(1) != null;
     }
 
     private void setAnimationSpeedVisible(boolean visible) {
@@ -791,6 +798,35 @@ public final class PuzzlePlayerActivity extends PlayableActivity implements Neme
         } else {
             onGameEnded(gameContext.getCurrentPlayer(), gameContext);
         }
+    }
+
+    //endregion
+
+    //region PUZZLE LOADING METHODS
+
+    private void updatePuzzleOrder(@NonNull Settings settings) {
+        PuzzleCategory category = puzzleSource == PuzzleSource.OfficialSelection
+                ? PuzzleCategory.Official : PuzzleCategory.Custom;
+        PuzzleSearchPreferences preferences = settings.getPuzzleSearchPreferences(category);
+
+        puzzleFilters = preferences.getFilters();
+        orderedPuzzleSaves = new ArrayList<>(puzzleSaves);
+        orderedPuzzleSaves.sort(preferences.getSortMode().getComparator());
+    }
+
+    private void restartPuzzle() {
+        controller.restartGame(puzzleSave.getPuzzleGameHistory());
+        setNextPuzzleVisible(false);
+        setEndTurnEnabled(canEndTurn());
+    }
+
+    private void loadPuzzle(@NonNull PuzzleSave puzzleSave) {
+        this.puzzleSave = puzzleSave;
+        nemesisMoves = NemesisMoves.loadForPuzzle(this, puzzleSave);
+
+        restartPuzzle();
+        updatePuzzleInfos();
+        hidePuzzleActions();
     }
 
     //endregion
