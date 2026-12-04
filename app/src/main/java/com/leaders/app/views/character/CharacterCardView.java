@@ -1,6 +1,7 @@
 package com.leaders.app.views.character;
 
 import android.content.Context;
+import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -8,12 +9,16 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.constraintlayout.widget.ConstraintLayout;
+import androidx.core.content.ContextCompat;
 
 import com.leaders.R;
 import com.leaders.app.enums.CharacterSkinType;
 import com.leaders.gamelogic.enums.CharacterCard;
 
 public final class CharacterCardView extends ConstraintLayout {
+    private static final float DEFAULT_ASPECT_RATIO = 0.67f;
+    private static float cachedAspectRatio = 0f;
+
     private ImageView imvCard;
     private ImageView imvHighlight;
     private TextView txvCardName;
@@ -44,6 +49,18 @@ public final class CharacterCardView extends ConstraintLayout {
 
         card = CharacterCard.RoyalGuard;
         skinType = CharacterSkinType.Default;
+    }
+
+    public static float getAspectRatio(@NonNull Context context) {
+        if (cachedAspectRatio <= 0f) {
+            Drawable drawable = ContextCompat.getDrawable(context, R.drawable.character_card_royal_guard);
+            if (drawable != null && drawable.getIntrinsicWidth() > 0 && drawable.getIntrinsicHeight() > 0) {
+                cachedAspectRatio = (float) drawable.getIntrinsicWidth() / drawable.getIntrinsicHeight();
+            } else {
+                cachedAspectRatio = DEFAULT_ASPECT_RATIO;
+            }
+        }
+        return cachedAspectRatio;
     }
 
     public void setCard(@NonNull CharacterCard card, @NonNull CharacterSkinType skinType) {

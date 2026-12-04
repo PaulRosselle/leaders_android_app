@@ -1,0 +1,7 @@
+<resources>
+    <item name="skin_form_guide_top" format="float" type="dimen">0.04</item>
+    <item name="skin_form_guide_bottom" format="float" type="dimen">0.96</item>
+    <item name="skin_form_guide_start" format="float" type="dimen">0.1</item>
+    <item name="skin_form_guide_end" format="float" type="dimen">0.9</item>
+    <dimen name="skin_form_portrait_size">44dp</dimen>
+</resources>
