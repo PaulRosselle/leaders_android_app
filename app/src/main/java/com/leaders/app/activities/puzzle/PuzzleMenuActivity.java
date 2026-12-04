@@ -20,6 +20,9 @@ import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.leaders.R;
 import com.leaders.app.activities.BaseActivity;
 import com.leaders.app.entities.CorruptedDataDialog;
+import com.leaders.app.entities.LeadersApplication;
+import com.leaders.app.entities.PuzzleSearchPreferences;
+import com.leaders.app.entities.Settings;
 import com.leaders.app.enums.ActivityType;
 import com.leaders.app.enums.PuzzleSource;
 import com.leaders.app.utilities.ExtraUtils;
@@ -45,6 +48,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -193,6 +197,13 @@ public final class PuzzleMenuActivity extends BaseActivity implements SearchTool
                     }
                 });
 
+        Settings settings = ((LeadersApplication) getApplication()).getSettings();
+        Map<PuzzleCategory, PuzzleSearchPreferences> saved = new EnumMap<>(PuzzleCategory.class);
+        for (PuzzleCategory category : PuzzleCategory.values()) {
+            saved.put(category, settings.getPuzzleSearchPreferences(category));
+        }
+        searchViewModel.initPreferences(saved);
+
         initToolbar();
 
         // The puzzles are loaded in the background (only once, even after a screen rotation).
@@ -308,13 +319,14 @@ public final class PuzzleMenuActivity extends BaseActivity implements SearchTool
 
     private void applyPuzzlesCategory(@NonNull PuzzleCategory category) {
         puzzlesCategory = category;
-        menuViewModel.setCategory(category);
 
+        menuViewModel.setCategory(category);
         searchViewModel.setCategory(category);
-        stbSearch.setSortMenu(
-                getSortMenuResId(),
-                PuzzleSaveToolbarMapper.toMenuItemId(searchViewModel.getCriteria().getSortMode())
-        );
+
+        stbSearch.setSortMenu(getSortMenuResId(),
+                PuzzleSaveToolbarMapper.toMenuItemId(searchViewModel.getCriteria().getSortMode()));
+        stbSearch.setSelectedFilters(
+                PuzzleSaveToolbarMapper.toSelection(searchViewModel.getCriteria().getFilters()));
         refreshPuzzles();
     }
 
@@ -342,7 +354,6 @@ public final class PuzzleMenuActivity extends BaseActivity implements SearchTool
     private void initToolbar() {
         // Restore the state before the listener is applied to avoid early notifications
         PuzzleSaveCriteria criteria = searchViewModel.getCriteria();
-        stbSearch.setSelectedFilters(PuzzleSaveToolbarMapper.toSelection(criteria.getFilters()));
         stbSearch.setSearchKey(criteria.getSearchKey());
         stbSearch.setListener(this);
     }
@@ -359,11 +370,28 @@ public final class PuzzleMenuActivity extends BaseActivity implements SearchTool
     @Override
     public void onSortChanged(int sortItemId) {
         searchViewModel.setSortMode(PuzzleSaveToolbarMapper.toSortMode(sortItemId));
+        savePuzzleSearchPreferences();
     }
 
     @Override
     public void onFiltersChanged(@NonNull Map<String, Set<String>> selection) {
         searchViewModel.setFilters(PuzzleSaveToolbarMapper.toFilters(selection));
+        savePuzzleSearchPreferences();
+    }
+
+    private void savePuzzleSearchPreferences() {
+        Settings settings = ((LeadersApplication) getApplication()).getSettings();
+        boolean changed = false;
+        for (PuzzleCategory category : PuzzleCategory.values()) {
+            PuzzleSearchPreferences current = searchViewModel.getPreferences(category);
+            if (!current.equals(settings.getPuzzleSearchPreferences(category))) {
+                settings.setPuzzleSearchPreferences(category, current);
+                changed = true;
+            }
+        }
+        if (changed) {
+            JsonUtils.saveSettings(this, settings);
+        }
     }
 
     @MenuRes
