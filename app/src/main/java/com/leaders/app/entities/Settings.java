@@ -8,9 +8,13 @@ import com.leaders.app.enums.HighlightColor;
 import com.leaders.gamelogic.entities.Character;
 import com.leaders.gamelogic.enums.CharacterCard;
 import com.leaders.gamelogic.enums.CharacterType;
+import com.leaders.puzzlelogic.enums.PuzzleCategory;
 
 import org.json.JSONException;
 import org.json.JSONObject;
+
+import java.util.EnumMap;
+import java.util.Map;
 
 public final class Settings {
     @NonNull
@@ -26,6 +30,8 @@ public final class Settings {
     private CharacterSkins characterSkins;
     @NonNull
     private DuelSetup duelSetup;
+    @NonNull
+    private final Map<PuzzleCategory, PuzzleSearchPreferences> puzzleSearchPreferences;
     private boolean isFirstLaunch;
 
     public Settings(){
@@ -38,6 +44,7 @@ public final class Settings {
         isFirstLaunch = true;
         characterSkins = new CharacterSkins();
         duelSetup = new DuelSetup();
+        puzzleSearchPreferences = new EnumMap<>(PuzzleCategory.class);
     }
 
     @NonNull
@@ -67,6 +74,20 @@ public final class Settings {
                 settings.duelSetup = DuelSetup.fromJson((JSONObject) duelSetup);
             } catch (Exception e) {
                 // If the json is invalid, we use the default duel setup
+            }
+        }
+
+        Object search = joSettings.opt("puzzle_search");
+        if (search instanceof JSONObject) {
+            for (PuzzleCategory category : PuzzleCategory.values()) {
+                JSONObject joCategory = ((JSONObject) search).optJSONObject(category.name());
+                if (joCategory != null) {
+                    try {
+                        settings.puzzleSearchPreferences.put(category, PuzzleSearchPreferences.fromJson(joCategory));
+                    } catch (Exception e) {
+                        // If the json is invalid, we use the default preferences
+                    }
+                }
             }
         }
 
@@ -118,6 +139,11 @@ public final class Settings {
         joSettings.put("is_first_launch", isFirstLaunch());
         joSettings.put("character_skins", characterSkins.toJson());
         joSettings.put("duel_setup", duelSetup.toJson());
+        JSONObject joSearch = new JSONObject();
+        for (Map.Entry<PuzzleCategory, PuzzleSearchPreferences> e : puzzleSearchPreferences.entrySet()) {
+            joSearch.put(e.getKey().name(), e.getValue().toJson());
+        }
+        joSettings.put("puzzle_search", joSearch);
 
         return joSettings;
     }
@@ -181,10 +207,6 @@ public final class Settings {
         this.isFirstLaunch = isFirstLaunch;
     }
 
-    public void setDuelSetup(@NonNull DuelSetup duelSetup) {
-        this.duelSetup = duelSetup;
-    }
-
     @NonNull
     public CharacterSkins getCharacterSkins() {
         return characterSkins;
@@ -209,8 +231,23 @@ public final class Settings {
         characterSkins.setCharacterSkin(card, skinType);
     }
 
+    public void setDuelSetup(@NonNull DuelSetup duelSetup) {
+        this.duelSetup = duelSetup;
+    }
+
     @NonNull
     public DuelSetup getDuelSetup() {
         return duelSetup;
+    }
+
+    @NonNull
+    public PuzzleSearchPreferences getPuzzleSearchPreferences(@NonNull PuzzleCategory category) {
+        PuzzleSearchPreferences preferences = puzzleSearchPreferences.get(category);
+        return preferences != null ? preferences : PuzzleSearchPreferences.getDefault();
+    }
+
+    public void setPuzzleSearchPreferences(@NonNull PuzzleCategory category,
+                                           @NonNull PuzzleSearchPreferences preferences) {
+        puzzleSearchPreferences.put(category, preferences);
     }
 }
