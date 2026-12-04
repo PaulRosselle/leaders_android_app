@@ -95,20 +95,20 @@ public final class PuzzleEditionUtils {
         List<Character> playerHermitsAndCubs = new ArrayList<>();
         List<Character> leaders = new ArrayList<>();
         for (Cell characterCell : characterCells) {
-            Character character = Objects.requireNonNull(characterCell.getCharacter(),
-                    "Character not found at in character cell: " + characterCell);
-            CharacterCard characterCard = character.getCharacterType().getCharacterCard();
+            Character original = getOriginalCharacter(game, Objects.requireNonNull(characterCell.getCharacter(),
+                    "Character not found at in character cell: " + characterCell));
+            CharacterCard originalCard = original.getCharacterType().getCharacterCard();
 
-            if (characterCard.isLeader()) {
-                leaders.add(character);
+            if (originalCard.isLeader()) {
+                leaders.add(original);
             }
 
-            if (isCardRestrictedToOnePerTeam(characterCard)) {
-                onePerTeamCharacters.add(character);
+            if (isCardRestrictedToOnePerTeam(originalCard)) {
+                onePerTeamCharacters.add(original);
             }
 
-            if (character.getTeamColor() == playerTeamColor && characterCard == CharacterCard.HermitAndCub) {
-                playerHermitsAndCubs.add(character);
+            if (original.getTeamColor() == playerTeamColor && originalCard == CharacterCard.HermitAndCub) {
+                playerHermitsAndCubs.add(original);
             }
         }
 
@@ -160,10 +160,23 @@ public final class PuzzleEditionUtils {
         return builder.toString().trim();
     }
 
+    /**
+     * Returns the character as it was before any transformation,
+     * or the character itself if it is not transformed.
+     */
+    private static Character getOriginalCharacter(@NonNull Game game, @NonNull Character character) {
+        TransformedState transformedState = game.getTransformedState(character.getId());
+        if (transformedState != null) {
+            return transformedState.getCharacterBefore();
+        }
+        return character;
+    }
+
     public static TeamColor getPuzzlePlayerTeamColor() {
         return AutoPlayQuery.getAutoPlayableTeam().getOpposite();
     }
 
+    @NonNull
     public static String getCardAdditionErrors(@NonNull Context context,
                                                @NonNull Board board,
                                                @NonNull CharacterCard cardToAdd,
