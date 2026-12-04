@@ -35,7 +35,6 @@ public class CharacterSkinFormView extends ConstraintLayout {
     private static final float MAX_SCALE_DROP = 0.16f;
     private static final float MAX_ALPHA_DROP = 0.5f;
 
-    // Dimensionnement des cartes
     private static final float CARD_VERTICAL_MARGIN_DP = 6f;
     private static final float CARD_GAP_DP = 6f;
     private static final float MAX_CARD_WIDTH_RATIO = 0.8f;
@@ -102,7 +101,6 @@ public class CharacterSkinFormView extends ConstraintLayout {
             }
         });
 
-        // Appelé après chaque layout du RecyclerView : taille de l'écran, rotation, nouvel adapter...
         rcvCards.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
             int width = right - left;
             int height = bottom - top;

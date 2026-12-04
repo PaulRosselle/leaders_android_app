@@ -29,7 +29,6 @@ public final class CharacterCardAdapter extends RecyclerView.Adapter<CharacterCa
     @Nullable
     private CharacterSkinType selectedSkinType;
 
-    // Taille imposée aux cartes (en px). 0 = pas encore calculée.
     private int cardWidth;
     private int cardHeight;
     private int cardGap;
@@ -71,7 +70,6 @@ public final class CharacterCardAdapter extends RecyclerView.Adapter<CharacterCa
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position, @NonNull List<Object> payloads) {
         if (payloads.contains(PAYLOAD_HIGHLIGHT)) {
-            // Mise à jour légère : on ne touche qu'au highlight (pas de rebind complet)
             holder.cardView.setHighlighted(selectedSkinType == cards.get(position).getValue());
             return;
         }
