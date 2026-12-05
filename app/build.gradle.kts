@@ -10,8 +10,8 @@ android {
         applicationId = "com.paulrosselle.leaders"
         minSdk = 28
         targetSdk = 37
-        versionCode = 12
-        versionName = "v1.1.0-beta.1"
+        versionCode = 13
+        versionName = "v1.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
